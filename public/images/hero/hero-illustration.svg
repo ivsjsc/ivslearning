@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Simple, friendly learning illustration (vector shapes) - created for IVSLearning -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" width="900" height="560" role="img" aria-label="Illustration: learners connecting and learning">
+  <defs>
+    <linearGradient id="g1" x1="0" x2="1">
+      <stop offset="0" stop-color="#DFFCF1"/>
+      <stop offset="1" stop-color="#F0F9FF"/>
+    </linearGradient>
+    <linearGradient id="g2" x1="0" x2="1">
+      <stop offset="0" stop-color="#E6F9F3"/>
+      <stop offset="1" stop-color="#F5F3FF"/>
+    </linearGradient>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#g1)" rx="30"/>
+
+  <!-- Soft decor shapes -->
+  <g opacity="0.7">
+    <circle cx="720" cy="112" r="90" fill="#9EE7C9"/>
+    <circle cx="120" cy="460" r="120" fill="#CFEFF8"/>
+    <rect x="520" y="320" rx="24" ry="24" width="320" height="160" fill="#fff" opacity="0.7"/>
+  </g>
+
+  <!-- Cards / windows -->
+  <g transform="translate(40,60)">
+    <rect x="0" y="20" width="360" height="240" rx="18" fill="white" stroke="#E6F0EF"/>
+    <rect x="380" y="40" width="460" height="220" rx="18" fill="white" stroke="#EDE7FF"/>
+
+    <!-- tiny avatars and lines -->
+    <g fill="#0F766E" transform="translate(28,38)">
+      <circle cx="18" cy="18" r="16" fill="#10B981"/>
+      <rect x="44" y="6" width="120" height="7" rx="4" fill="#E6F9F3"/>
+      <rect x="44" y="24" width="96" height="6" rx="3" fill="#E6F9F3"/>
+    </g>
+
+    <g transform="translate(400,62)">
+      <circle cx="24" cy="28" r="22" fill="#7C3AED"/>
+      <rect x="60" y="10" width="160" height="10" rx="6" fill="#F3E8FF"/>
+      <rect x="60" y="30" width="120" height="8" rx="4" fill="#F3E8FF"/>
+    </g>
+  </g>
+
+  <!-- Small decorative learner icons -->
+  <g transform="translate(160,330)" opacity="0.95">
+    <rect x="0" y="0" width="200" height="160" rx="12" fill="#fff" stroke="#E6F9F3"/>
+    <circle cx="36" cy="44" r="20" fill="#10B981"/>
+    <rect x="68" y="36" width="60" height="6" rx="3" fill="#D1FAE5"/>
+    <rect x="68" y="56" width="100" height="6" rx="3" fill="#D1FAE5"/>
+  </g>
+
+  <!-- friendly teacher/learner duo on the right -->
+  <g transform="translate(540,160)">
+    <ellipse cx="100" cy="200" rx="120" ry="30" fill="#F8FAFC"/>
+    <g transform="translate(32,24)">
+      <circle cx="52" cy="58" r="46" fill="#FEEBC8"/>
+      <rect x="110" y="36" rx="16" ry="16" width="80" height="80" fill="#F3E8FF"/>
+      <rect x="120" y="76" rx="6" ry="6" width="56" height="10" fill="#EDE7FF"/>
+    </g>
+  </g>
+
+  <!-- finishing sparkle -->
+  <g transform="translate(520,36) rotate(20)">
+    <path d="M12 0 L16 8 L24 10 L16 12 L12 20 L8 12 L0 10 L8 8 Z" fill="#34D399" opacity="0.95" />
+  </g>
+
+</svg>

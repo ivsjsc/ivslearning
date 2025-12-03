@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html class="dark scroll-smooth" lang="vi">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Khóa Học - IVS Learning Hub</title>
+    <meta content="Duyệt tất cả khóa học IVS Learning. Tìm kiếm, lọc theo danh mục, và bắt đầu học ngay." name="description"/>
+    <link href="/images/logo/logo.svg" rel="icon" type="image/svg+xml"/>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    <link href="/css/vars.css" rel="stylesheet"/>
+    <link href="css/tailwind.css" rel="stylesheet"/>
+    <link href="css/modern-ui.css" rel="stylesheet"/>
+    <link href="css/courses.css" rel="stylesheet"/>
+    <link href="css/design-system.css" rel="stylesheet"/>
+    <link crossorigin="anonymous" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" referrerpolicy="no-referrer" rel="stylesheet"/>
+</head>
+<body>
+
+    <main class="courses-page pt-20">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="page-title">Tất Cả Khóa Học</h1>
+            <p class="page-subtitle">Khám phá hàng trăm khóa học từ các chuyên gia hàng đầu</p>
+        </div>
+
+        <!-- Search & Sort -->
+        <div class="search-bar">
+            <input 
+                type="text" 
+                class="search-input" 
+                placeholder="Tìm kiếm khóa học..." 
+                id="searchInput"
+            />
+            <select class="sort-select" id="sortSelect">
+                <option value="trending">Xu Hướng</option>
+                <option value="newest">Mới Nhất</option>
+                <option value="rating">Đánh Giá Cao</option>
+                <option value="popular">Phổ Biến</option>
+            </select>
+        </div>
+
+        <!-- Main Content -->
+        <div class="filters-container">
+            <!-- Sidebar Filters -->
+            <aside class="sidebar">
+                <!-- Category Filter -->
+                <div class="filter-group">
+                    <div class="filter-title">
+                        <i class="fas fa-folder"></i> Danh Mục
+                    </div>
+                    <div class="filter-options">
+                        <label class="filter-option">
+                            <input type="checkbox" value="programming" class="category-filter">
+                            <label>Lập Trình</label>
+                            <span class="filter-count">(45)</span>
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" value="design" class="category-filter">
+                            <label>Thiết Kế</label>
+                            <span class="filter-count">(32)</span>
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" value="data" class="category-filter">
+                            <label>Dữ Liệu</label>
+                            <span class="filter-count">(28)</span>
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" value="ai" class="category-filter">
+                            <label>AI & ML</label>
+                            <span class="filter-count">(35)</span>
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" value="mobile" class="category-filter">
+                            <label>Mobile</label>
+                            <span class="filter-count">(24)</span>
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" value="business" class="category-filter">
+                            <label>Business</label>
+                            <span class="filter-count">(38)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Level Filter -->
+                <div class="filter-group">
+                    <div class="filter-title">
+                        <i class="fas fa-graduation-cap"></i> Cấp Độ
+                    </div>
+                    <div class="filter-options">
+                        <label class="filter-option">
+                            <input type="checkbox" value="beginner" class="level-filter">
+                            <label>Cơ Bản</label>
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" value="intermediate" class="level-filter">
+                            <label>Trung Cấp</label>
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" value="advanced" class="level-filter">
+                            <label>Nâng Cao</label>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Rating Filter -->
+                <div class="filter-group">
+                    <div class="filter-title">
+                        <i class="fas fa-star"></i> Đánh Giá
+                    </div>
+                    <div class="filter-options">
+                        <label class="filter-option">
+                            <input type="checkbox" value="5" class="rating-filter">
+                            <label>5 ⭐</label>
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" value="4" class="rating-filter">
+                            <label>4+ ⭐</label>
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" value="3" class="rating-filter">
+                            <label>3+ ⭐</label>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Price Filter -->
+                <div class="filter-group">
+                    <div class="filter-title">
+                        <i class="fas fa-tag"></i> Giá
+                    </div>
+                    <div class="filter-options">
+                        <label class="filter-option">
+                            <input type="checkbox" value="free" class="price-filter">
+                            <label>Miễn Phí</label>
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" value="paid" class="price-filter">
+                            <label>Có Phí</label>
+                        </label>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Courses Content -->
+            <div class="courses-content">
+                <div class="results-header">
+                    <span class="results-count">
+                        Hiển thị <span id="resultCount">24</span> khóa học
+                    </span>
+                </div>
+
+                <div class="courses-grid" id="coursesGrid">
+                    <!-- Courses will be populated here -->
+                </div>
+
+                <!-- Pagination -->
+                <div class="pagination" id="pagination">
+                    <button class="pagination-btn active" onclick="goToPage(1)">1</button>
+                    <button class="pagination-btn" onclick="goToPage(2)">2</button>
+                    <button class="pagination-btn" onclick="goToPage(3)">3</button>
+                    <button class="pagination-btn" onclick="goToPage(4)">4</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+
+    <!-- Scripts -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.5.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.5.0/firebase-auth.js";
+        import { safeSignOut } from '/js/auth-utils.js';
+        import { getFirestore } from "https://www.gstatic.com/firebasejs/12.5.0/firebase-firestore.js";
+        import { firebaseConfig } from "/js/firebase-config.js";
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        window.firebaseApp = app;
+        window.firebaseAuth = auth;
+        window.firebaseDB = getFirestore(app);
+
+        onAuthStateChanged(auth, (user) => {
+            const headerAuthContainer = document.getElementById('header-auth-container');
+            const mobileAuthContainer = document.getElementById('mobile-auth-container');
+
+            if (user) {
+                const emailPart = user.email.split('@')[0];
+                // Note: Header Auth is handled by component-loader.js mostly, but we can update here too
+            }
+        });
+
+        // Sample courses data
+        const coursesData = [
+            // Programming
+            { id: 1, title: "React.js Từ Cơ Bản Đến Nâng Cao", category: "programming", level: "beginner", rating: 4.8, students: 2500, price: "Miễn Phí", icon: "📱" },
+            { id: 5, title: "Docker & Kubernetes Essentials", category: "programming", level: "advanced", rating: 4.8, students: 1500, price: "Miễn Phí", icon: "🚀" },
+            { id: 7, title: "Advanced JavaScript", category: "programming", level: "advanced", rating: 4.7, students: 2200, price: "Miễn Phí", icon: "📝" },
+            { id: 10, title: "Cloud Architecture with AWS", category: "programming", level: "advanced", rating: 4.5, students: 800, price: "Miễn Phí", icon: "☁️" },
+            { id: 13, title: "Python for Beginners", category: "programming", level: "beginner", rating: 4.9, students: 3500, price: "Miễn Phí", icon: "🐍" },
+            { id: 14, title: "Java Spring Boot Microservices", category: "programming", level: "intermediate", rating: 4.6, students: 1200, price: "Miễn Phí", icon: "☕" },
+
+            // Design
+            { id: 2, title: "UI/UX Design Masterclass", category: "design", level: "intermediate", rating: 4.9, students: 1800, price: "Miễn Phí", icon: "🎨" },
+            { id: 9, title: "Web Design Principles", category: "design", level: "beginner", rating: 4.8, students: 3000, price: "Miễn Phí", icon: "🎨" },
+            { id: 15, title: "Figma for Designers", category: "design", level: "beginner", rating: 4.7, students: 2100, price: "Miễn Phí", icon: "🖌️" },
+
+            // AI & Data
+            { id: 3, title: "Machine Learning Basics", category: "ai", level: "advanced", rating: 4.7, students: 1200, price: "Miễn Phí", icon: "🤖" },
+            { id: 4, title: "Data Analytics với Python & SQL", category: "data", level: "intermediate", rating: 4.6, students: 2000, price: "Miễn Phí", icon: "📊" },
+            { id: 11, title: "Deep Learning Advanced", category: "ai", level: "advanced", rating: 4.7, students: 600, price: "Miễn Phí", icon: "🧠" },
+            { id: 16, title: "Generative AI Fundamentals", category: "ai", level: "beginner", rating: 4.9, students: 5000, price: "Miễn Phí", icon: "✨" },
+
+            // Business & Mobile
+            { id: 6, title: "Product Management Essentials", category: "business", level: "beginner", rating: 4.9, students: 1900, price: "Miễn Phí", icon: "💼" },
+            { id: 8, title: "Flutter Mobile Development", category: "mobile", level: "intermediate", rating: 4.6, students: 1400, price: "Miễn Phí", icon: "📱" },
+            { id: 12, title: "Business Strategy 101", category: "business", level: "beginner", rating: 4.6, students: 2100, price: "Miễn Phí", icon: "📈" },
+            { id: 17, title: "Digital Marketing Mastery", category: "business", level: "intermediate", rating: 4.5, students: 2500, price: "Miễn Phí", icon: "📢" },
+            { id: 18, title: "iOS App Development with Swift", category: "mobile", level: "advanced", rating: 4.7, students: 900, price: "Miễn Phí", icon: "🍎" }
+        ];
+
+        function renderCourses(courses) {
+            const grid = document.getElementById('coursesGrid');
+            grid.innerHTML = courses.map(course => `
+                <div class="course-card">
+                    <div class="course-image">${course.icon}</div>
+                    <div class="course-content">
+                        <span class="course-category">${course.category}</span>
+                        <h3 class="course-title">${course.title}</h3>
+                        <div class="course-meta">
+                            <div class="course-stats">
+                                <i class="fas fa-users"></i> ${course.students.toLocaleString()}
+                            </div>
+                            <div class="course-rating">
+                                <i class="fas fa-star"></i> ${course.rating}
+                            </div>
+                        </div>
+                        <div class="course-footer">
+                            <span class="course-price">${course.price}</span>
+                            <button class="px-3 py-1 bg-[#4c5ef7] text-white text-sm rounded hover:bg-[#3b4fd6] transition">
+                                Chi Tiết
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Initialize
+        renderCourses(coursesData);
+
+        window.goToPage = (page) => {
+            console.log('Go to page:', page);
+            renderCourses(coursesData);
+        };
+    </script>
+    <!-- Component Loader - Load header, footer, and AIVY chatbot in one go -->
+    <script defer src="/js/component-loader.js"></script>
+</body>
+</html>

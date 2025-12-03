@@ -1,0 +1,14 @@
+<svg width="600" height="400" viewBox="0 0 600 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="600" height="400" rx="20" fill="url(#paint0_linear_3)"/>
+<g opacity="0.9">
+<path d="M100 150H200L250 200L200 250H100L150 200L100 150Z" fill="#68D391"/>
+<path d="M220 150H320L370 200L320 250H220L270 200L220 150Z" fill="#4299E1"/>
+<path d="M340 150H440L490 200L440 250H340L390 200L340 150Z" fill="#9F7AEA"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_3" x1="0" y1="0" x2="600" y2="400" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FEF3C7"/>
+<stop offset="1" stop-color="#D1F3EE"/>
+</linearGradient>
+</defs>
+</svg>

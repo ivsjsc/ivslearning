@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html class="dark scroll-smooth" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tài Liệu Học Tập Tương Tác - IVS Learning Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    <link href="/css/vars.css" rel="stylesheet"/>
+    <link href="css/tailwind.css" rel="stylesheet">
+    <link href="css/modern-ui.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <meta content="Truy cập kho tài liệu học tập tương tác của IVS Academy với video bài giảng, bài tập thực hành, và theo dõi tiến độ học tập cá nhân hóa." name="description"/>
+    <meta name="keywords" content="IVS, IVS JSC, IVS Academy, IVS Vietnam, Education, Academy, Language Center, EdTech, Du hoc, Consulting, Solutions, Teacher Training, Steam, Kỹ năng sống" />
+    <meta content="IVS Learning Hub - Tài Liệu Học Tập Tương Tác" property="og:title"/>
+    <meta content="Nền tảng học tập tương tác với hàng nghìn tài liệu, video bài giảng và công cụ theo dõi tiến độ." property="og:description"/>
+    <meta content="https://ivsacademy.edu.vn/images/banners/learning-hub-og.jpg" property="og:image"/>
+    <meta content="https://ivsacademy.edu.vn/learning-materials.html" property="og:url"/>
+    <meta property="og:type" content="website">
+    <meta name="author" content="IVS JSC" />
+    <link rel="icon" href="../images/logo/logo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../css/tailwind.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="https://unpkg.com/aos@2.3.1/dist/aos.css">
+    <script defer src="../js/language-init.js"></script>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/animations.css">
+    <!-- Firebase CDN v12.5.0 -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.5.0/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.5.0/firebase-analytics.js";
+        import { getAuth } from "https://www.gstatic.com/firebasejs/12.5.0/firebase-auth.js";
+        import { getFirestore } from "https://www.gstatic.com/firebasejs/12.5.0/firebase-firestore.js";
+        import { firebaseConfig } from "/js/firebase-config.js";
+
+        const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app);
+        const auth = getAuth(app);
+
+        window.firebaseApp = app;
+        window.firebaseAuth = auth;
+        window.firebaseAnalytics = analytics;
+        window.firebaseDB = getFirestore(app);
+
+        // Initialize global auth listener
+        import('./app.js').then(module => {
+            module.initializeGlobalAuthListener();
+        });
+    </script>
+</head>
+<<<<<<< HEAD
+<body class="bg-ivs-bg text-ivs-text-primary font-sans">
+    <header id="header-placeholder"></header>
+=======
+<body class="bg-gray-100 text-gray-800 font-sans">
+    <!-- HEADER COMPONENT -->
+    <div id="app-header-container"></div>
+    <script>
+        fetch('/components/header.html')
+            .then(r => r.text())
+            .then(html => {
+                document.getElementById('app-header-container').innerHTML = html;
+            })
+            .catch(e => console.error('Header load error:', e));
+    </script>
+>>>>>>> main
+
+    <main>
+        <!-- Banner Section -->
+        <section class="relative py-20 bg-gradient-to-br from-blue-900 via-purple-900 to-indigo-900 overflow-hidden">
+            <div class="absolute inset-0 bg-black opacity-50"></div>
+            <div class="relative container mx-auto px-6 lg:px-8 text-center">
+                <div class="max-w-4xl mx-auto" data-aos="fade-up">
+                    <h1 class="text-4xl md:text-6xl font-bold font-display text-white mb-6">
+                        IVS <span class="text-ivs-orange">Learning Hub</span>
+                    </h1>
+                    <p class="text-xl md:text-2xl text-gray-300 mb-8 leading-relaxed">
+                        Nền tảng học tập tương tác với hàng nghìn tài liệu, video bài giảng,<br/>
+                        và công cụ theo dõi tiến độ cá nhân hóa
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                        <button class="bg-ivs-orange hover:bg-orange-600 text-white px-8 py-4 rounded-lg font-semibold text-lg transition-all transform hover:scale-105 shadow-lg">
+                            <i class="fas fa-play-circle mr-2"></i>Bắt Đầu Học Tập
+                        </button>
+                        <button class="border-2 border-white text-white hover:bg-white hover:text-gray-900 px-8 py-4 rounded-lg font-semibold text-lg transition-all">
+                            <i class="fas fa-search mr-2"></i>Khám Phá Khóa Học
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <!-- Floating Elements -->
+            <div class="absolute top-20 left-10 w-20 h-20 bg-blue-500 rounded-full opacity-20 animate-bounce"></div>
+            <div class="absolute bottom-20 right-10 w-16 h-16 bg-purple-500 rounded-full opacity-20 animate-bounce anim-delay-1"></div>
+            <div class="absolute top-1/2 left-1/4 w-12 h-12 bg-green-500 rounded-full opacity-20 animate-bounce anim-delay-2"></div>
+        </section>
+
+        <!-- Learning Resources Overview -->
+        <section class="py-16 bg-ivs-bg">
+            <div class="container mx-auto px-6 lg:px-8">
+                <div class="text-center mb-12" data-aos="fade-up">
+                    <h2 class="text-3xl md:text-4xl font-bold font-display mb-4">
+                        <i class="fas fa-book-open text-ivs-orange mr-2"></i><span class="text-white">Tài Nguyên Học Tập IVS</span>
+                    </h2>
+                    <p class="text-xl text-ivs-text-secondary max-w-2xl mx-auto">
+                        Khám phá các nền tảng và công cụ học tập tiên tiến của IVS
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+                    <!-- Learning Platforms -->
+                    <div class="bg-ivs-card rounded-xl p-6 border border-ivs-border text-center" data-aos="fade-up">
+                        <div class="w-16 h-16 bg-ivs-blue rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-globe text-2xl text-white"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 text-white">Nền Tảng Học Tập</h3>
+                        <p class="text-ivs-text-secondary mb-4">Các ứng dụng tương tác và nền tảng học tập trực tuyến</p>
+                        <span class="text-sm text-ivs-blue font-semibold">3 Ứng dụng khả dụng</span>
+                    </div>
+
+                    <!-- Learning Tools -->
+                    <div class="bg-ivs-card rounded-xl p-6 border border-ivs-border text-center" data-aos="fade-up" data-aos-delay="100">
+                        <div class="w-16 h-16 bg-ivs-green rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-tools text-2xl text-white"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 text-white">Công Cụ Hỗ Trợ</h3>
+                        <p class="text-ivs-text-secondary mb-4">Các công cụ và tài nguyên bổ trợ cho việc học</p>
+                        <span class="text-sm text-ivs-green font-semibold">Đang phát triển</span>
+                    </div>
+
+                    <!-- Learning Community -->
+                    <div class="bg-ivs-card rounded-xl p-6 border border-ivs-border text-center" data-aos="fade-up" data-aos-delay="200">
+                        <div class="w-16 h-16 bg-ivs-purple rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-users text-2xl text-white"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2 text-white">Cộng Đồng Học Tập</h3>
+                        <p class="text-ivs-text-secondary mb-4">Kết nối với cộng đồng học viên và giáo viên</p>
+                        <span class="text-sm text-ivs-purple font-semibold">Sắp ra mắt</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- AI-Generated Learning Materials Section -->
+        <section class="py-20 bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900">
+            <div class="container mx-auto px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">
+                        <i class="fas fa-sparkles text-yellow-400 mr-2"></i>Tài Liệu Học Tập (AI-Generated)
+                    </h2>
+                    <p class="text-xl text-gray-400 max-w-2xl mx-auto">
+                        Các tài liệu học tập được tạo tự động bởi AI, được sắp xếp theo chủ đề, độ khó, và loại nội dung
+                    </p>
+                </div>
+
+                <!-- Materials Grid -->
+                <div id="learning-materials-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Loading State -->
+                    <div class="col-span-full text-center py-12">
+                        <i class="fas fa-spinner fa-spin text-blue-400 text-4xl mb-4"></i>
+                        <p class="text-gray-400">Đang tải tài liệu...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Course Categories / Ứng dụng tích hợp (Đã thay đổi) -->
+        <section class="py-16 bg-ivs-card">
+            <div class="container mx-auto px-6 lg:px-8">
+                <div class="text-center mb-12" data-aos="fade-up">
+                    <h2 class="text-3xl md:text-4xl font-bold font-display mb-4">
+                        <i class="fas fa-cubes text-ivs-orange mr-2"></i> <span class="text-white">Khám Phá Chương Trình Học Tập (ENGLISH Learners App)</span>
+                    </h2>
+                    <p class="text-xl text-ivs-text-secondary max-w-2xl mx-auto">
+                        Trải nghiệm ENGLISH Learners (<a data-app="el" href="#" target="_blank" rel="noopener noreferrer">https://ivseng.web.app</a>) được nhúng trực tiếp vào website.
+                    </p>
+                </div>
+                
+                <!-- Khu vực nhúng Ứng dụng Curriculum bằng Iframe -->
+                <div class="w-full bg-ivs-bg rounded-xl shadow-2xl overflow-hidden border-4 border-ivs-orange" data-aos="fade-up" data-aos-delay="200">
+                    <div class="p-4 bg-gray-900 text-white font-semibold flex justify-between items-center">
+                        <span>IVS Curriculum App - Tương Tác Trực Tiếp</span>
+                        <i class="fas fa-globe"></i>
+                    </div>
+                    
+                    <!-- Khung Iframe chính: w-full đảm bảo Responsive -->
+                    <iframe
+                        src="#" data-app="el-iframe"
+                            <!-- App URLs config -->
+                            <script src="/js/app-urls.js"></script>
+                            <script>
+                                (function(){
+                                    const el = window.ELearnersUrl || 'https://ivseng.web.app';
+                                    document.querySelectorAll('[data-app="el"]').forEach(a => a.href = el);
+                                    document.querySelectorAll('[data-app="el-iframe"]').forEach(iframe => iframe.src = el);
+                                })();
+                            </script>
+                        title="IVS Curriculum Application Embedded"
+                        class="w-full"
+                        class="w-full iframe-frame-large"
+                        loading="lazy"
+                        allow="fullscreen"
+                    ></iframe>
+                </div>
+                <!-- Kết thúc Khu vực nhúng -->
+                
+                <!-- Khu vực nhúng Ứng dụng IVS Testing & Placement -->
+                <div class="text-center mb-12" data-aos="fade-up">
+                    <h2 class="text-3xl md:text-4xl font-bold font-display mb-4">
+                        <i class="fas fa-cubes text-ivs-orange mr-2"></i> <span class="text-white">Ứng Dụng Kiểm tra test lớp đầu vào (IVS Testing & Placement App)</span>
+                    </h2>
+                    <p class="text-xl text-ivs-text-secondary max-w-2xl mx-auto">
+                        Trải nghiệm ứng dụng Testing & Placement dành cho Trung tâm Ngoại ngữ (<a href="https://testplacement.web.app/" target="_blank" rel="noopener noreferrer">https://test.ivsacademy.edu.vn</a>) được nhúng trực tiếp vào website.
+                    </p>
+                </div>
+                <div class="w-full bg-ivs-bg rounded-xl shadow-2xl overflow-hidden border-4 border-ivs-blue mt-8" data-aos="fade-up" data-aos-delay="300">
+                    <div class="p-4 bg-gray-900 text-white font-semibold flex justify-between items-center">
+                        <span>IVS Testing & Placement - Đánh Giá & Xếp Lớp</span>
+                        <i class="fas fa-clipboard-check"></i>
+                    </div>                    
+                    <!-- Khung Iframe chính: w-full đảm bảo Responsive -->
+                    <iframe
+                        src="https://testplacement.web.app/"
+                        title="IVS Testing & Placement Application Embedded"
+                        class="w-full"
+                        class="w-full iframe-frame-med"
+                        loading="lazy"
+                        allow="fullscreen"
+                    ></iframe>
+                </div>
+                <!-- Kết thúc Khu vực nhúng IVS Testing & Placement -->
+                
+                <!-- Khu vực nhúng Ứng dụng IVS Kinderlink -->
+                <div class="text-center mb-12" data-aos="fade-up">
+                    <h2 class="text-3xl md:text-4xl font-bold font-display mb-4">
+                        <i class="fas fa-cubes text-ivs-orange mr-2"></i> <span class="text-white">Ứng Dụng Quản lý trường mầm non (IVS Kinderlink App)</span>
+                    </h2>
+                    <p class="text-xl text-ivs-text-secondary max-w-2xl mx-auto">
+                        Trải nghiệm ứng dụng Kinderlink dành cho Trường mầm non (<a href="https://ivs-7221b.web.app/" target="_blank" rel="noopener noreferrer">https://kinderlink.ivsacademy.edu.vn</a>) được nhúng trực tiếp vào website.
+                    </p>
+                </div>
+                <div class="w-full bg-ivs-bg rounded-xl shadow-2xl overflow-hidden border-4 border-ivs-green mt-8" data-aos="fade-up" data-aos-delay="400">
+                    <div class="p-4 bg-gray-900 text-white font-semibold flex justify-between items-center">
+                        <span>IVS Kinderlink - Nền Tảng Học Tập Mầm Non</span>
+                        <i class="fas fa-child"></i>
+                    </div>                    
+                    <!-- Khung Iframe chính: w-full đảm bảo Responsive -->
+                    <iframe
+                        src="https://ivs-7221b.web.app/"
+                        title="IVS Kinderlink Application Embedded"
+                        class="w-full"
+                        class="w-full iframe-frame-med"
+                        loading="lazy"
+                        allow="fullscreen"
+                    ></iframe>
+                </div>
+                <!-- Kết thúc Khu vực nhúng IVS Kinderlink -->
+            </div>
+        </section>
+
+        <!-- Learning Resources & Links -->
+        <section class="py-16 bg-ivs-card">
+            <div class="container mx-auto px-6 lg:px-8">
+                <div class="text-center mb-12" data-aos="fade-up">
+                    <h2 class="text-3xl md:text-4xl font-bold font-display mb-4">
+                        <i class="fas fa-link text-ivs-orange mr-2"></i> <span class="text-white">Tài Nguyên & Liên Kết Hữu Ích</span>
+                    </h2>
+                    <p class="text-xl text-ivs-text-secondary max-w-2xl mx-auto">
+                        Khám phá các tài nguyên học tập và công cụ bổ trợ từ IVS và đối tác
+                    </p>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                    <!-- Learning Resources -->
+                    <div class="bg-ivs-bg rounded-xl p-8 border border-ivs-border" data-aos="fade-up">
+                        <div class="flex items-center mb-6">
+                            <div class="w-12 h-12 bg-ivs-blue rounded-lg flex items-center justify-center mr-4">
+                                <i class="fas fa-graduation-cap text-white"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-2xl font-bold text-white">Tài Nguyên Học Tập</h3>
+                                <p class="text-ivs-text-secondary">Các tài liệu và công cụ hỗ trợ việc học</p>
+                            </div>
+                        </div>
+                        <div class="space-y-4">
+                            <a href="Pages/tailieu.html" class="block bg-ivs-card p-4 rounded-lg border border-ivs-border hover:border-ivs-blue transition-colors">
+                                <div class="flex items-center">
+                                    <i class="fas fa-book text-ivs-blue mr-3"></i>
+                                    <div>
+                                        <h4 class="font-semibold text-white">Tài Liệu Học Tập</h4>
+                                        <p class="text-sm text-ivs-text-secondary">Giáo trình, bài giảng và tài liệu tham khảo</p>
+                                    </div>
+                                </div>
+                            </a>
+                            <a href="Pages/games/ivsgames.html" class="block bg-ivs-card p-4 rounded-lg border border-ivs-border hover:border-ivs-green transition-colors">
+                                <div class="flex items-center">
+                                    <i class="fas fa-gamepad text-ivs-green mr-3"></i>
+                                    <div>
+                                        <h4 class="font-semibold text-white">IVS Games</h4>
+                                        <p class="text-sm text-ivs-text-secondary">Trò chơi giáo dục tương tác</p>
+                                    </div>
+                                </div>
+                            </a>
+                            <a href="Pages/apps/ivsapps.html" class="block bg-ivs-card p-4 rounded-lg border border-ivs-border hover:border-ivs-purple transition-colors">
+                                <div class="flex items-center">
+                                    <i class="fas fa-rocket text-ivs-purple mr-3"></i>
+                                    <div>
+                                        <h4 class="font-semibold text-white">IVS Apps</h4>
+                                        <p class="text-sm text-ivs-text-secondary">Bộ ứng dụng tiện ích và giáo dục</p>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- External Resources -->
+                    <div class="bg-ivs-bg rounded-xl p-8 border border-ivs-border" data-aos="fade-up" data-aos-delay="100">
+                        <div class="flex items-center mb-6">
+                            <div class="w-12 h-12 bg-ivs-green rounded-lg flex items-center justify-center mr-4">
+                                <i class="fas fa-external-link-alt text-white"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-2xl font-bold text-white">Tài Nguyên Bên Ngoài</h3>
+                                <p class="text-ivs-text-secondary">Các công cụ và nền tảng học tập uy tín</p>
+                            </div>
+                        </div>
+                        <div class="space-y-4">
+                            <a href="https://www.duolingo.com/" target="_blank" rel="noopener noreferrer" class="block bg-ivs-card p-4 rounded-lg border border-ivs-border hover:border-ivs-orange transition-colors">
+                                <div class="flex items-center">
+                                    <i class="fas fa-language text-ivs-orange mr-3"></i>
+                                    <div>
+                                        <h4 class="font-semibold text-white">Duolingo</h4>
+                                        <p class="text-sm text-ivs-text-secondary">Ứng dụng học ngôn ngữ tương tác</p>
+                                    </div>
+                                </div>
+                            </a>
+                            <a href="https://www.khanacademy.org/" target="_blank" rel="noopener noreferrer" class="block bg-ivs-card p-4 rounded-lg border border-ivs-border hover:border-ivs-blue transition-colors">
+                                <div class="flex items-center">
+                                    <i class="fas fa-university text-ivs-blue mr-3"></i>
+                                    <div>
+                                        <h4 class="font-semibold text-white">Khan Academy</h4>
+                                        <p class="text-sm text-ivs-text-secondary">Nền tảng học tập miễn phí toàn diện</p>
+                                    </div>
+                                </div>
+                            </a>
+                            <a href="https://www.coursera.org/" target="_blank" rel="noopener noreferrer" class="block bg-ivs-card p-4 rounded-lg border border-ivs-border hover:border-ivs-purple transition-colors">
+                                <div class="flex items-center">
+                                    <i class="fas fa-graduation-cap text-ivs-purple mr-3"></i>
+                                    <div>
+                                        <h4 class="font-semibold text-white">Coursera</h4>
+                                        <p class="text-sm text-ivs-text-secondary">Khóa học trực tuyến từ các trường đại học</p>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Call to Action -->
+                <div class="text-center mt-12" data-aos="fade-up">
+                    <div class="bg-gradient-to-r from-ivs-blue to-ivs-purple rounded-xl p-8 text-white">
+                        <h3 class="text-2xl font-bold mb-4">Bắt Đầu Hành Trình Học Tập</h3>
+                        <p class="text-lg mb-6 opacity-90">
+                            Khám phá các ứng dụng và tài nguyên học tập của IVS ngay hôm nay
+                        </p>
+                        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                            <a href="#applications" class="bg-white text-ivs-blue px-6 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors">
+                                <i class="fas fa-play mr-2"></i>Khám Phá Ứng Dụng
+                            </a>
+                            <a href="contact.html" class="border-2 border-white text-white px-6 py-3 rounded-lg font-semibold hover:bg-white hover:text-ivs-blue transition-colors">
+                                <i class="fas fa-envelope mr-2"></i>Liên Hệ Tư Vấn
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    <!-- FOOTER COMPONENT -->
+    <div id="app-footer-container"></div>
+    <div id="fab-container-placeholder"></div>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init({
+            duration: 1000,
+            once: true
+        });
+    </script>
+
+    <!-- API Service Initialization -->
+    <script>
+        // Set backend URL - replace with your actual backend URL
+        window.BACKEND_URL = window.BACKEND_URL || 'http://localhost:3000';
+    </script>
+    <script src="js/api-init.js"></script>
+    <script src="js/learning-materials-loader.js"></script>
+    <!-- Component Loader - Load header, footer, and AIVY chatbot in one go -->
+    <script defer src="/js/component-loader.js"></script>
+</body>
+</html>

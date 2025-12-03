@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html class="scroll-smooth" lang="vi">
+<head>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,100..900;1,100..900&family=Inter:wght@100..900&family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="//storage.googleapis.com" rel="dns-prefetch"/>
+    <link href="//unpkg.com" rel="dns-prefetch"/>
+    <link href="//cdn.jsdelivr.net" rel="dns-prefetch"/>
+    <link href="//cdnjs.cloudflare.com" rel="dns-prefetch"/>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title data-lang-key="about_page_title">Về IVS JSC - Tầm Nhìn & Sứ Mệnh</title>
+    <meta content="Khám phá câu chuyện, tầm nhìn, sứ mệnh, triết lý hoạt động và hệ sinh thái dịch vụ toàn diện của IVS JSC - Tổ chức tiên phong kiến tạo tương lai giáo dục." data-lang-key="about_meta_description" name="description"/>
+    <meta content="IVS JSC, về chúng tôi, tầm nhìn, sứ mệnh, integrate vision synergy, hệ sinh thái giáo dục, EdTech" data-lang-key="about_meta_keywords" name="keywords"/>
+    <meta content="Về IVS JSC - Tầm Nhìn, Sứ Mệnh & Giải Pháp" data-lang-key="about_og_title" property="og:title"/>
+    <meta content="Tìm hiểu sâu hơn về IVS JSC: triết lý Integrate-Vision-Synergy, hành trình phát triển, và hệ sinh thái giải pháp toàn diện cho giáo dục." data-lang-key="about_og_description" property="og:description"/>
+    <meta content="https://ivsacademy.edu.vn/images/banners/ivs_about_og.jpg" property="og:image"/>
+    <meta content="https://ivsacademy.edu.vn/about.html" property="og:url"/>
+    <meta content="website" property="og:type"/>
+    <meta content="IVS JSC" name="author"/>
+    <link href="/images/logo/logo.svg" rel="icon" type="image/svg+xml"/>
+    <link href="/css/vars.css" rel="stylesheet"/>
+    <link href="/css/tailwind.css" rel="stylesheet"/>
+    <link href="/css/modern-ui.css" rel="stylesheet"/>
+    <link crossorigin="anonymous" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" referrerpolicy="no-referrer" rel="stylesheet"/>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet"/>
+    <script defer src="/js/language-init.js"></script>
+    <!-- Firebase Init -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.5.0/firebase-app.js";
+        import { getAuth } from "https://www.gstatic.com/firebasejs/12.5.0/firebase-auth.js";
+        import { getFirestore } from "https://www.gstatic.com/firebasejs/12.5.0/firebase-firestore.js";
+        import { firebaseConfig } from "/js/firebase-config.js";
+
+        const app = initializeApp(firebaseConfig);
+        window.firebaseAuth = getAuth(app);
+        window.firebaseDB = getFirestore(app);
+    </script>
+<style>
+        /* header height centralized in /css/vars.css */
+        body { background-color: #1a1a1a; color: #f4f4f5; font-family: 'Be Vietnam Pro', sans-serif; overflow-x: hidden; }
+        section { scroll-margin-top: calc(var(--header-height) + 1rem); padding: 4rem 1rem; }
+        @media (min-width: 768px) { section { padding: 6rem 2rem; } }
+        .interactive-card { background: #111111; border: 1px solid #27272A; transition: all 0.3s ease; }
+        .interactive-card:hover { transform: translateY(-8px); box-shadow: 0 10px 20px -5px rgba(76, 94, 247, 0.2); border-color: #4c5ef7; }
+        .video-container { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 0.75rem; }
+        .video-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+</style>
+</head>
+<body class="bg-ivs-bg text-ivs-text-primary font-inter">
+
+<main class="pt-20">
+        <!-- SECTION 1: HERO - TRUNG TÂM HỌC TẬP -->
+        <section class="hero-banner relative min-h-[85vh] flex items-center justify-center text-center p-8 border-b ivs-border">
+            <div class="relative max-w-5xl mx-auto z-10" data-aos="fade-up">
+                <h1 class="text-5xl md:text-7xl font-extrabold text-white mb-4">
+                    <span class="block text-ivs-green text-3xl md:text-4xl font-semibold mb-3 tracking-widest uppercase">CHÀO MỪNG ĐẾN VỚI</span>
+                    <span class="bg-clip-text text-transparent bg-gradient-to-r from-ivs-blue to-ivs-cyan text-6xl md:text-8xl">IVS Learning Hub</span>
+                </h1>
+                <p class="text-xl md:text-2xl text-ivs-text-secondary mb-10 leading-relaxed max-w-3xl mx-auto">
+                    Cổng thống nhất truy cập toàn bộ hệ sinh thái giáo dục, công nghệ và các ứng dụng học tập tương tác của IVS JSC.
+                </p>
+                <div id="hero-auth-cta" class="flex justify-center">
+                    <!-- Nút Auth/Dashboard sẽ được chèn ở đây qua JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: GIỚI THIỆU HỆ SINH THÁI -->
+        <section class="py-20 bg-ivs-card" id="about-ecosystem">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-4xl mx-auto mb-16" data-aos="fade-up">
+                    <h2 class="text-3xl md:text-5xl font-bold text-ivs-orange mb-4">HỆ SINH THÁI IVS JSC: TẦM NHÌN HỘI TỤ</h2>
+                    <p class="text-xl text-ivs-text-secondary max-w-3xl mx-auto">
+                        IVS là sự kết hợp chiến lược giữa **Giáo dục (Academy)**, **Công nghệ (Celestech)** và **Tư vấn Chiến lược (Consulting)** để tạo ra giải pháp toàn diện.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+                    <!-- Card 1: Education -->
+                    <div class="p-8 ivs-card rounded-2xl app-card-hover flex flex-col items-center justify-center border-l-4 border-ivs-green shadow-xl" data-aos="fade-right" data-aos-delay="100">
+                        <i class="fas fa-book-open text-6xl text-ivs-green mb-4"></i>
+                        <h3 class="text-2xl font-bold text-white mb-2">Giáo Dục (Academy)</h3>
+                        <p class="text-ivs-text-secondary text-base">Cung cấp chương trình liên kết ngoại ngữ, STEM và kỹ năng sống chất lượng cao.</p>
+                    </div>
+                    <!-- Card 2: Technology -->
+                    <div class="p-8 ivs-card rounded-2xl app-card-hover flex flex-col items-center justify-center border-l-4 border-ivs-cyan shadow-xl" data-aos="fade-up" data-aos-delay="200">
+                        <i class="fas fa-robot text-6xl text-ivs-cyan mb-4"></i>
+                        <h3 class="text-2xl font-bold text-white mb-2">Công Nghệ (Celestech)</h3>
+                        <p class="text-ivs-text-secondary text-base">Thiết kế Web/App, giải pháp chuyển đổi số và cung cấp thiết bị công nghệ hiện đại.</p>
+                    </div>
+                    <!-- Card 3: Consulting -->
+                    <div class="p-8 ivs-card rounded-2xl app-card-hover flex flex-col items-center justify-center border-l-4 border-ivs-blue shadow-xl" data-aos="fade-left" data-aos-delay="300">
+                        <i class="fas fa-chart-line text-6xl text-ivs-blue mb-4"></i>
+                        <h3 class="text-2xl font-bold text-white mb-2">Tư Vấn (Consulting)</h3>
+                        <p class="text-ivs-text-secondary text-base">Tư vấn chiến lược nhân sự, tài chính, pháp lý và tối ưu hóa vận hành doanh nghiệp.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: CỔNG ỨNG DỤNG HỌC TẬP (Learning Applications Portal) -->
+        <section class="py-20 bg-ivs-bg" id="applications">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-4xl mx-auto mb-16" data-aos="fade-up">
+                    <h2 class="text-4xl md:text-5xl font-bold text-white mb-4">
+                        <i class="fas fa-cubes text-ivs-purple mr-2"></i> KHÁM PHÁ ỨNG DỤNG CHUYÊN MÔN
+                    </h2>
+                    <p class="text-xl text-ivs-text-secondary">
+                        Các nền tảng được thiết kế riêng, hỗ trợ giáo dục đào tạo ở mọi cấp độ.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- App Card 1: IVS English Learners -->
+                    <div class="ivs-card p-6 rounded-xl app-card-hover flex flex-col justify-between border-b-4 border-ivs-green shadow-2xl" data-aos="fade-up" data-aos-delay="100">
+                        <div>
+                            <i class="fas fa-book-reader text-5xl text-ivs-green mb-3"></i>
+                            <h3 class="text-2xl font-bold text-white mb-2">IVS English Learners</h3>
+                            <p class="text-ivs-text-secondary mb-4 flex-grow">Nền tảng học Tiếng Anh tích hợp Sách điện tử, Luyện tập AI và hệ thống gamification.</p>
+                        </div>
+                        <a href="#" data-app="el" target="_blank" rel="noopener noreferrer" class="bg-ivs-green text-white px-5 py-3 rounded-lg font-semibold text-center hover:bg-green-600 transition-colors mt-4 shadow-md">
+                                <!-- App URLs config -->
+                                <script src="/js/app-urls.js"></script>
+                                <script>
+                                    (function(){
+                                        const el = window.ELearnersUrl || 'https://ivseng.web.app';
+                                        document.querySelectorAll('[data-app="el"]').forEach(a => a.href = el);
+                                    })();
+                                </script>
+                            Truy Cập Ứng Dụng <i class="fas fa-external-link-alt ml-2"></i>
+                        </a>
+                    </div>
+
+                    <!-- App Card 2: IVS Testing & Placement -->
+                    <div class="ivs-card p-6 rounded-xl app-card-hover flex flex-col justify-between border-b-4 border-ivs-blue shadow-2xl" data-aos="fade-up" data-aos-delay="200">
+                        <div>
+                            <i class="fas fa-clipboard-check text-5xl text-ivs-blue mb-3"></i>
+                            <h3 class="text-2xl font-bold text-white mb-2">IVS Testing & Placement</h3>
+                            <p class="text-ivs-text-secondary mb-4 flex-grow">Hệ thống kiểm tra, đánh giá và xếp lớp trình độ ngoại ngữ chính xác cho học viên.</p>
+                        </div>
+                        <a href="https://testplacement.web.app/" target="_blank" rel="noopener noreferrer" class="bg-ivs-blue text-white px-5 py-3 rounded-lg font-semibold text-center hover:bg-blue-600 transition-colors mt-4 shadow-md">
+                            Truy Cập Ứng Dụng <i class="fas fa-external-link-alt ml-2"></i>
+                        </a>
+                    </div>
+
+                    <!-- App Card 3: IVS Kinderlink -->
+                    <div class="ivs-card p-6 rounded-xl app-card-hover flex flex-col justify-between border-b-4 border-ivs-purple shadow-2xl" data-aos="fade-up" data-aos-delay="300">
+                        <div>
+                            <i class="fas fa-child text-5xl text-ivs-purple mb-3"></i>
+                            <h3 class="text-2xl font-bold text-white mb-2">IVS Kinderlink</h3>
+                            <p class="text-ivs-text-secondary mb-4 flex-grow">Ứng dụng quản lý trường mầm non, kết nối nhà trường và phụ huynh hiệu quả.</p>
+                        </div>
+                        <a href="https://ivs-7221b.web.app/" target="_blank" rel="noopener noreferrer" class="bg-ivs-purple text-white px-5 py-3 rounded-lg font-semibold text-center hover:bg-purple-600 transition-colors mt-4 shadow-md">
+                            Truy Cập Ứng Dụng <i class="fas fa-external-link-alt ml-2"></i>
+                        </a>
+                    </div>
+
+                    <!-- App Card 4: StriveStreak (Mới) -->
+                    <div class="ivs-card p-6 rounded-xl app-card-hover flex flex-col justify-between border-b-4 border-ivs-orange shadow-2xl" data-aos="fade-up" data-aos-delay="400">
+                        <div>
+                            <i class="fas fa-fire text-5xl text-ivs-orange mb-3"></i>
+                            <h3 class="text-2xl font-bold text-white mb-2">StriveStreak (Habit Tracker)</h3>
+                            <p class="text-ivs-text-secondary mb-4 flex-grow">Xây dựng thói quen và duy trì động lực học tập qua gamification và AI. (App bên ngoài)</p>
+                        </div>
+                        <a href="https://strivestreak.netlify.app/" target="_blank" rel="noopener noreferrer" class="bg-ivs-orange text-white px-5 py-3 rounded-lg font-semibold text-center hover:bg-orange-600 transition-colors mt-4 shadow-md">
+                            Truy Cập Ứng Dụng <i class="fas fa-external-link-alt ml-2"></i>
+                        </a>
+                    </div>
+
+                    <!-- App Card 5: QLGX (Mới) -->
+                    <div class="ivs-card p-6 rounded-xl app-card-hover flex flex-col justify-between border-b-4 border-ivs-cyan shadow-2xl" data-aos="fade-up" data-aos-delay="500">
+                        <div>
+                            <i class="fas fa-people-group text-5xl text-ivs-cyan mb-3"></i>
+                            <h3 class="text-2xl font-bold text-white mb-2">QLGX - Quản Lý Cộng Đồng</h3>
+                            <p class="text-ivs-text-secondary mb-4 flex-grow">Ứng dụng quản lý thông tin hộ gia đình, hỗ trợ công tác quản lý giáo xứ và cộng đồng.</p>
+                        </div>
+                        <a href="https://qlgx.netlify.app/" target="_blank" rel="noopener noreferrer" class="bg-ivs-cyan text-white px-5 py-3 rounded-lg font-semibold text-center hover:bg-cyan-600 transition-colors mt-4 shadow-md">
+                            Truy Cập Ứng Dụng <i class="fas fa-external-link-alt ml-2"></i>
+                        </a>
+                    </div>
+
+                    <!-- App Card 6: CTA Xem thêm -->
+                    <a href="learning-materials.html" class="ivs-card p-6 rounded-xl flex flex-col items-center justify-center text-center border-2 border-dashed border-ivs-text-secondary/50 hover:border-ivs-red transition-colors" data-aos="fade-up" data-aos-delay="600">
+                        <i class="fas fa-shapes text-5xl text-ivs-red mb-4 animate-pulse"></i>
+                        <h3 class="text-xl font-bold text-white mb-2">XEM TẤT CẢ ỨNG DỤNG</h3>
+                        <p class="text-ivs-text-secondary mb-4">Games, App Quản lý nội bộ và các nền tảng tùy chỉnh khác.</p>
+                        <button class="bg-ivs-red text-white px-5 py-3 rounded-full font-semibold hover:bg-red-600 transition-colors mt-4 shadow-md">
+                            Khám phá thêm <i class="fas fa-arrow-right ml-2"></i>
+                        </button>
+                    </a>
+                </div>
+
+                <div class="text-center mt-16 pt-8 border-t ivs-border max-w-4xl mx-auto" data-aos="fade-up" data-aos-delay="700">
+                    <p class="text-xl text-ivs-text-secondary italic font-medium">
+                        <i class="fas fa-info-circle text-ivs-cyan mr-2"></i> Đồng bộ tài khoản (SSO) được kích hoạt cho tất cả các ứng dụng chính thức của IVS.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: CALL TO ACTION - Dịch vụ Tùy chỉnh (Optimized) -->
+        <section class="py-20 bg-ivs-card border-t ivs-border">
+            <div class="container mx-auto px-6 lg:px-8 text-center" data-aos="zoom-in">
+                <h2 class="text-4xl lg:text-5xl font-bold text-white mb-4">
+                    Cần Ứng Dụng Chuyên Biệt?
+                </h2>
+                <p class="text-xl text-ivs-text-secondary max-w-4xl mx-auto mb-8">
+                    Đội ngũ **IVS Celestech** sẵn sàng phát triển các giải pháp Web/App Quản lý, Giáo dục theo yêu cầu riêng của bạn.
+                </p>
+                <a href="/Pages/webdesign.html" class="inline-block bg-ivs-cyan hover:bg-cyan-600 text-white font-bold py-4 px-10 rounded-full text-xl transition-all transform hover:scale-105 shadow-xl shadow-cyan-500/40 btn-glow">
+                    <i class="fas fa-code mr-2"></i> Yêu Cầu Phát Triển Tùy Chỉnh
+                </a>
+            </div>
+        </section>
+</main>
+
+<!-- Scripts -->
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+<script defer src="/js/component-loader.js"></script>
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        AOS.init({ duration: 1000, once: true });
+    });
+</script>
+<script defer src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script src="/js/utils.js"></script>
+<script src="/js/language.js"></script>
+<script src="/ai/js/fabController.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        if (typeof AOS !== 'undefined') {
+            AOS.init({ duration: 800, once: true, offset: 50 });
+        }
+    });
+</script>
+</body>
+</html>
+</html>

@@ -1,0 +1,22 @@
+{
+  "name": "ivslearning-hub",
+  "version": "1.0.0",
+  "description": "IVS Learning Hub - Online Learning Platform",
+  "scripts": {
+    "dev": "npx http-server -p 8000 -c-1",
+    "start": "npx http-server -p 8000 -c-1",
+    "build": "echo \"No build step defined — this is a static site. Use start/dev to serve files.\""
+  },
+  "dependencies": {
+    "bottleneck": "^2.19.5",
+    "chai": "^4.3.10",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.2.1",
+    "firebase": "^12.5.0",
+    "helmet": "^8.1.0",
+    "sinon": "^21.0.0",
+    "supertest": "^7.1.4"
+  }
+}
