@@ -1,61 +1,37 @@
-<!-- FOOTER COMPONENT - Minimal Style từ Auth Page -->
-<footer class="app-footer">
-    <div class="footer-wrapper">
-        <div class="footer-content">
-            <div class="footer-brand">
-                <img alt="IVS Logo" src="/images/logo/logo.svg" class="footer-logo" onerror="this.onerror=null;this.src='https://placehold.co/30x30/4c5ef7/ffffff?text=IVS';"/>
-                <span class="footer-brand-name">IVS Learning Hub</span>
-            </div>
-            
-            <div class="footer-links">
-                <div class="footer-section">
-                    <h4>Sản Phẩm</h4>
-                    <ul>
-                        <li><a href="/">Trang Chủ</a></li>
-                        <li><a href="/#applications">Ứng Dụng</a></li>
-                        <li><a href="/learning-materials.html">Học Tập</a></li>
-                    </ul>
-                </div>
-                
-                <div class="footer-section">
-                    <h4>Công Ty</h4>
-                    <ul>
-                        <li><a href="/live_index.html">Giới Thiệu</a></li>
-                        <li><a href="#">Liên Hệ</a></li>
-                        <li><a href="#">Tuyển Dụng</a></li>
-                    </ul>
-                </div>
-
-                <div class="footer-section">
-                    <h4>Pháp Lý</h4>
-                    <ul>
-                        <li><a href="#">Điều Khoản</a></li>
-                        <li><a href="#">Bảo Mật</a></li>
-                        <li><a href="#">Cookie</a></li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-
-        <div class="footer-bottom">
-            <p>&copy; 2025 IVS JSC - Nền tảng học tập hiện đại</p>
-            <p class="footer-version">v2.0.0 | Built with <span class="text-error">❤</span></p>
-        </div>
-    </div>
-</footer>
-
-<style>
-    .app-footer {
-        background: linear-gradient(135deg, rgba(10, 10, 10, 0.9), rgba(26, 26, 46, 0.9));
-        border-top: 1px solid rgba(255, 255, 255, 0.1);
-        margin-top: 4rem;
-        padding: 2rem 1rem;
+[
+    {
+        "id": "web-dev-pro",
+        "title": "Lập trình Web Hiện Đại với React & Node.js",
+        "description": "Trở thành Full-Stack Developer chuyên nghiệp. Xây dựng các ứng dụng web thực tế từ A-Z với hai công nghệ hot nhất hiện nay.",
+        "image": "/images/illustrations/web_dev.svg",
+        "link": "/courses/web-dev-pro.html"
+    },
+    {
+        "id": "ui-ux-mastery",
+        "title": "Thiết kế UI/UX Chuyên Sâu cho Ứng Dụng",
+        "description": "Nắm vững quy trình thiết kế từ nghiên cứu người dùng đến prototyping. Tạo ra những trải nghiệm số đẳng cấp và thu hút.",
+        "image": "/images/illustrations/ui_ux_design.svg",
+        "link": "/courses/ui-ux-mastery.html"
+    },
+    {
+        "id": "agile-scrum",
+        "title": "Quản lý dự án Hiện Đại với Agile & Scrum",
+        "description": "Làm chủ các phương pháp quản lý linh hoạt. Tối ưu hóa hiệu suất đội nhóm và mang lại thành công cho mọi dự án.",
+        "image": "/images/illustrations/agile_management.svg",
+        "link": "/courses/agile-scrum.html"
+    },
+    {
+        "id": "data-science-ai",
+        "title": "Khoa học dữ liệu & Trí tuệ nhân tạo",
+        "description": "Khám phá thế giới dữ liệu, xây dựng mô hình AI thông minh và đưa ra quyết định dựa trên dữ liệu.",
+        "image": "/images/illustrations/data_science.svg",
+        "link": "/courses/data-science-ai.html"
+    },
+    {
+        "id": "mobile-app-dev",
+        "title": "Phát triển ứng dụng di động đa nền tảng",
+        "description": "Học cách xây dựng các ứng dụng di động tuyệt vời cho cả iOS và Android với Flutter.",
+        "image": "/images/illustrations/mobile_app_dev.svg",
+        "link": "/courses/mobile-app-dev.html"
     }
-
-    .footer-wrapper {
-        max-width: 1280px;
-        margin: 0 auto;
-    }
-
-    .footer-content {
-        dis   
+]

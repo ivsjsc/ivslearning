@@ -176,7 +176,6 @@ class ComponentLoader {
         };
 
         runSetup().catch(err => console.error('Error initializing header auth setup:', err));
-        });
     }
 
     static setupGlobalListeners() {
