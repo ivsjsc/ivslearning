@@ -62,8 +62,12 @@ node_modules/
 # Yarn Integrity file
 .yarn-integrity
 
-# dotenv environment variables file
+# dotenv environment variables files
+# Ignore all environment files (safe defaults) — but keep an example file tracked
 .env
+.env.local
+.env.*
+!.env.example
 
 # dataconnect generated files
 .dataconnect

@@ -1,0 +1,11 @@
+#!/usr/bin/env sh
+# Prevent staging/committing .env files (POSIX / Git Bash)
+STAGED_FILES=$(git diff --cached --name-only --no-renames)
+echo "$STAGED_FILES" | grep -E "(^|/)\.env($|\.|\.)" >/dev/null && {
+  echo "\nERROR: Attempt to commit .env or .env.* file detected. Secrets must not be committed.\n"
+  echo "If you need a template, use .env.example (tracked). To enable hooks run: git config core.hooksPath .githooks"
+  exit 1
+}
+
+# no issues
+exit 0

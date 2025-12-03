@@ -4,14 +4,17 @@
  * Used by all HTML pages to avoid duplication and maintain consistency
  */
 
+// Read config from build-time env (Vite) or a runtime injected global (window.__FIREBASE_CONFIG)
+const _env = (typeof import !== 'undefined' && typeof import.meta !== 'undefined' && import.meta.env) ? import.meta.env : (window.__FIREBASE_CONFIG || {});
+
 export const firebaseConfig = {
-    apiKey: "AIzaSyAOxCF0PhA6s3DtvETux-kXGTXRTlpL4vs",
-    authDomain: "ivs-159a7.firebaseapp.com",
-    projectId: "ivs-159a7",
-    storageBucket: "ivs-159a7.firebasestorage.app",
-    messagingSenderId: "452959273724",
-    appId: "1:452959273724:web:17a23e383fb1807c040d79",
-    measurementId: "G-L4KG7BCTJE"
+    apiKey: _env.VITE_FIREBASE_API_KEY || _env.apiKey || window.__firebaseApiKeyProvided || '',
+    authDomain: _env.VITE_FIREBASE_AUTH_DOMAIN || _env.authDomain || '',
+    projectId: _env.VITE_FIREBASE_PROJECT_ID || _env.projectId || '',
+    storageBucket: _env.VITE_FIREBASE_STORAGE_BUCKET || _env.storageBucket || '',
+    messagingSenderId: _env.VITE_FIREBASE_MESSAGING_SENDER_ID || _env.messagingSenderId || '',
+    appId: _env.VITE_FIREBASE_APP_ID || _env.appId || '',
+    measurementId: _env.VITE_FIREBASE_MEASUREMENT_ID || _env.measurementId || ''
 };
 
 /**

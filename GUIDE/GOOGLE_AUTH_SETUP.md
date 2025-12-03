@@ -57,16 +57,18 @@ File `auth.html` đã được cập nhật với Google Sign-In và Facebook Si
 
 ### 3. **Xác Minh Cấu Hình Firebase**
 
-Firebase Config hiện tại (`js/firebase-config.js`):
+Firebase Config hiện tại (`js/firebase-config.js`) — **sensitive values redacted**. Use environment variables instead (Vite uses VITE_* prefixes) or inject a runtime global.
+
+Example (good practice — read from environment or a secure injector):
 ```javascript
 export const firebaseConfig = {
-    apiKey: "AIzaSyAOxCF0PhA6s3DtvETux-kXGTXRTlpL4vs",
-    authDomain: "ivs-159a7.firebaseapp.com",
-    projectId: "ivs-159a7",
-    storageBucket: "ivs-159a7.firebasestorage.app",
-    messagingSenderId: "452959273724",
-    appId: "1:452959273724:web:17a23e383fb1807c040d79",
-    measurementId: "G-L4KG7BCTJE"
+   apiKey: process.env?.VITE_FIREBASE_API_KEY || '<REPLACE_WITH_FIREBASE_API_KEY>',
+   authDomain: process.env?.VITE_FIREBASE_AUTH_DOMAIN || '<REPLACE_WITH_FIREBASE_AUTH_DOMAIN>',
+   projectId: process.env?.VITE_FIREBASE_PROJECT_ID || '<REPLACE_WITH_FIREBASE_PROJECT_ID>',
+   storageBucket: process.env?.VITE_FIREBASE_STORAGE_BUCKET || '<REPLACE_WITH_FIREBASE_STORAGE_BUCKET>',
+   messagingSenderId: process.env?.VITE_FIREBASE_MESSAGING_SENDER_ID || '<REPLACE_WITH_FIREBASE_MESSAGING_SENDER_ID>',
+   appId: process.env?.VITE_FIREBASE_APP_ID || '<REPLACE_WITH_FIREBASE_APP_ID>',
+   measurementId: process.env?.VITE_FIREBASE_MEASUREMENT_ID || '<REPLACE_WITH_FIREBASE_MEASUREMENT_ID>'
 };
 ```
 
