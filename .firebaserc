@@ -3,6 +3,14 @@
     "default": "ivs-159a7",
     "ivslearning": "ivs-159a7"
   },
-  "targets": {},
+  "targets": {
+    "ivs-159a7": {
+      "hosting": {
+        "ivslearning": [
+          "ivslearningtop"
+        ]
+      }
+    }
+  },
   "etags": {}
 }
