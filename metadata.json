@@ -1,0 +1,9 @@
+
+{
+  "name": "IVS Learning Hub",
+  "description": "Premium EdTech ecosystem for professional growth at IVSLearning.top",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}

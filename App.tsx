@@ -1,0 +1,610 @@
+
+import React, { useState, useEffect, useRef } from 'react';
+import { 
+  LayoutDashboard, Search, Target, BarChart3, Grid2X2, Sparkles, Zap, MessageSquare,
+  X, Flame, Plus, ShieldCheck, Terminal, BookOpen, RefreshCcw, ChevronUp, MonitorPlay,
+  Users, LogOut, Facebook, Globe, ExternalLink, Filter, User as UserIcon, ChevronDown,
+  LogIn, Settings, Shield, Link as LinkIcon, Bell, Palette, Send, Camera, Mail, Phone, Fingerprint,
+  Code2, BrainCircuit, GraduationCap, Briefcase, Rocket, Globe2
+} from 'lucide-react';
+import { Task, Course, ViewTab, AivyMessage, TaskCategory, UserRole, IVSUser } from './types';
+import ProgressBar from './components/ProgressBar';
+import TaskItem from './components/TaskItem';
+import StatsDashboard from './components/StatsDashboard';
+import CourseCard from './components/CourseCard';
+import { generateRoadmap, chatWithAivy } from './services/geminiService';
+import { useLocalStorage } from './hooks/useLocalStorage';
+import { 
+  auth, db, googleProvider, facebookProvider, syncUserToFirestore 
+} from './services/firebase';
+import { 
+  signInWithPopup, onAuthStateChanged, signOut, linkWithPopup, unlink 
+} from 'firebase/auth';
+import { doc, updateDoc } from 'firebase/firestore';
+
+const LEARNING_NODES = [
+  {
+    id: 'academy',
+    title: 'IVS Academy',
+    subtitle: 'Language & STEM',
+    desc: 'Tiếng Anh giao tiếp chuẩn quốc tế, Robotics và tư duy logic cho thế hệ mới.',
+    icon: <GraduationCap size={32} />,
+    color: 'from-emerald-500/20 to-teal-500/20',
+    borderColor: 'group-hover:border-emerald-500/50',
+    accent: 'text-emerald-400'
+  },
+  {
+    id: 'celestech',
+    title: 'Celestech Labs',
+    subtitle: 'Development & AI',
+    desc: 'Làm chủ React, Python và Kỹ nghệ AI với các dự án thực tế "high-octane".',
+    icon: <Code2 size={32} />,
+    color: 'from-blue-500/20 to-indigo-500/20',
+    borderColor: 'group-hover:border-blue-500/50',
+    accent: 'text-blue-400'
+  },
+  {
+    id: 'consulting',
+    title: 'IVS Consulting',
+    subtitle: 'Strategic Growth',
+    desc: 'Kỹ năng lãnh đạo, quản trị dự án và tối ưu hóa vận hành doanh nghiệp 4.0.',
+    icon: <Briefcase size={32} />,
+    color: 'from-orange-500/20 to-rose-500/20',
+    borderColor: 'group-hover:border-orange-500/50',
+    accent: 'text-orange-400'
+  }
+];
+
+const IVS_ECOSYSTEM = [
+  { name: "Aivy Architect", url: "https://aivy-architect.web.app", icon: "🏛️", desc: "Kiến trúc sư ảo: Tư vấn không gian thông minh.", category: "Specialized" },
+  { name: "Aivy English Testing", url: "https://aivy-testing.web.app", icon: "📝", desc: "Khảo sát và đánh giá năng lực tiếng Anh.", category: "Learning" },
+  { name: "Aivy CV Creator", url: "https://cv-w-aivy.web.app", icon: "📄", desc: "Tạo CV chuyên nghiệp với sự hỗ trợ từ AI.", category: "Creative" },
+  { name: "Homestay Easy", url: "https://homestayeasy.web.app", icon: "🏠", desc: "Giải pháp quản lý nhà trọ tối ưu.", category: "Management" },
+  { name: "Moonflow Health", url: "https://moonflow.web.app", icon: "🌙", desc: "Theo dõi sức khỏe thông minh.", category: "Specialized" },
+  { name: "Kho Truyện IVS", url: "https://ivsacademy.edu.vn/Pages/apps/story/", icon: "📚", desc: "Thế giới truyện đọc giải trí đa dạng.", category: "Media" },
+];
+
+const ECO_CATEGORIES = ["All", "Learning", "Management", "Specialized", "Creative", "Media"];
+
+const App: React.FC = () => {
+  const [activeTab, setActiveTab] = useLocalStorage<ViewTab>('ivs_active_tab', 'dashboard');
+  const [tasks, setTasks] = useLocalStorage<Task[]>('ivs_tasks', []);
+  const [chatHistory, setChatHistory] = useLocalStorage<AivyMessage[]>('ivs_chat_history', []);
+  const [currentUser, setCurrentUser] = useState<IVSUser | null>(null);
+  const [ecoFilter, setEcoFilter] = useState("All");
+  const [loadingAuth, setLoadingAuth] = useState(true);
+  
+  const [isAivyOpen, setIsAivyOpen] = useState(false);
+  const [isAuthMenuOpen, setIsAuthMenuOpen] = useState(false);
+  const [aivyInput, setAivyInput] = useState("");
+  const [topic, setTopic] = useState("");
+  const [generating, setGenerating] = useState(false);
+  const [syncing, setSyncing] = useState(false);
+  
+  const chatEndRef = useRef<HTMLDivElement>(null);
+  const authMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [chatHistory]);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        const userData = await syncUserToFirestore(user);
+        setCurrentUser(userData as IVSUser);
+      } else {
+        setCurrentUser(null);
+      }
+      setLoadingAuth(false);
+    });
+    return unsubscribe;
+  }, []);
+
+  const handleSocialLogin = async (provider: 'google' | 'facebook') => {
+    try {
+      const targetProvider = provider === 'google' ? googleProvider : facebookProvider;
+      await signInWithPopup(auth, targetProvider);
+      setIsAuthMenuOpen(false);
+    } catch (error: any) {
+      alert("Neural Link failed: " + error.message);
+    }
+  };
+
+  const handleLinkAccount = async (provider: 'google' | 'facebook') => {
+    if (!auth.currentUser) return;
+    try {
+      const targetProvider = provider === 'google' ? googleProvider : facebookProvider;
+      await linkWithPopup(auth.currentUser, targetProvider);
+      const userData = await syncUserToFirestore(auth.currentUser);
+      setCurrentUser(userData as IVSUser);
+      alert("Accounts Linked Successfully!");
+    } catch (error: any) {
+      alert("Linking failed: " + error.message);
+    }
+  };
+
+  const handleUnlinkAccount = async (providerId: string) => {
+    if (!auth.currentUser || (currentUser?.linkedProviders.length || 0) <= 1) {
+      alert("Cannot unlink the only login method.");
+      return;
+    }
+    try {
+      await unlink(auth.currentUser, providerId);
+      const userData = await syncUserToFirestore(auth.currentUser);
+      setCurrentUser(userData as IVSUser);
+    } catch (error: any) {
+      alert("Unlink failed: " + error.message);
+    }
+  };
+
+  const handleUpdateProfile = async (updates: Partial<IVSUser>) => {
+    if (!currentUser) return;
+    setSyncing(true);
+    try {
+      const userRef = doc(db, 'users', currentUser.uid);
+      await updateDoc(userRef, updates);
+      setCurrentUser({ ...currentUser, ...updates });
+    } catch (error) {
+      console.error("Update failed", error);
+    } finally {
+      setTimeout(() => setSyncing(false), 500);
+    }
+  };
+
+  const handleLogout = () => signOut(auth);
+
+  const handleToggleTask = (id: string) => {
+    setTasks(prev => prev.map(t => t.id === id ? { ...t, completed: !t.completed } : t));
+  };
+
+  const handleDeleteTask = (id: string) => {
+    setTasks(prev => prev.filter(t => t.id !== id));
+  };
+
+  const handleUpdateTask = (id: string, newText: string) => {
+    setTasks(prev => prev.map(t => t.id === id ? { ...t, text: newText } : t));
+  };
+
+  const handleGenerate = async () => {
+    if (!topic.trim()) return;
+    if (!currentUser) {
+      setIsAuthMenuOpen(true);
+      return;
+    }
+    setGenerating(true);
+    try {
+      const result = await generateRoadmap(topic);
+      const newTasks: Task[] = result.tasks.map((task: any, idx: number) => ({
+        id: `task-${Date.now()}-${idx}`,
+        text: task.text,
+        category: task.category,
+        level: task.level,
+        duration: task.duration,
+        completed: false
+      }));
+      setTasks(newTasks);
+      setActiveTab('missions');
+    } catch (error) {
+      console.error("Failed to generate roadmap:", error);
+    } finally {
+      setGenerating(false);
+    }
+  };
+
+  const handleAivyChat = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    if (!aivyInput.trim()) return;
+    const userMsg: AivyMessage = { role: 'user', text: aivyInput, timestamp: Date.now() };
+    setChatHistory(prev => [...prev, userMsg]);
+    const currentInput = aivyInput;
+    setAivyInput("");
+    try {
+      const reply = await chatWithAivy(chatHistory.map(h => ({ role: h.role, text: h.text })), currentInput);
+      setChatHistory(prev => [...prev, { role: 'model', text: reply || "Protocol timeout.", timestamp: Date.now() }]);
+    } catch (error) {
+      console.error("Aivy error:", error);
+    }
+  };
+
+  const progressPercent = tasks.length > 0 ? Math.round((tasks.filter(t => t.completed).length / tasks.length) * 100) : 0;
+
+  const navigation = [
+    { id: 'dashboard', label: 'Hub', icon: LayoutDashboard, public: true },
+    { id: 'explore', label: 'Vault', icon: Search, public: true },
+    { id: 'missions', label: 'Mission', icon: Target, public: false, role: UserRole.LEARNER },
+    { id: 'studio', label: 'Studio', icon: MonitorPlay, public: false, role: UserRole.EDUCATOR },
+    { id: 'admin', label: 'Control', icon: ShieldCheck, public: false, role: UserRole.ADMIN },
+    { id: 'analytics', label: 'Stats', icon: BarChart3, public: true },
+    { id: 'ecosystem', label: 'Apps', icon: Grid2X2, public: true },
+    { id: 'settings', label: 'Profile', icon: UserIcon, public: false },
+  ].filter(nav => nav.public || (currentUser && (currentUser.role === UserRole.ADMIN || !nav.role || nav.role === currentUser.role)));
+
+  if (loadingAuth) return <div className="min-h-screen bg-[#020617] flex items-center justify-center font-black italic text-orange-500 animate-pulse">IVS_CORE_LOADING...</div>;
+
+  return (
+    <div className="min-h-screen bg-[#020617] text-slate-100 flex flex-col lg:flex-row font-sans pb-20 lg:pb-0">
+      <style>{`
+        @keyframes completion-pop {
+          0% { transform: scale(0.6); opacity: 0; }
+          70% { transform: scale(1.2); opacity: 1; }
+          100% { transform: scale(1); opacity: 1; }
+        }
+        .completion-pop-animation {
+          animation: completion-pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.03); border-radius: 10px; }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .node-glow:hover {
+          box-shadow: 0 0 30px rgba(76, 94, 247, 0.1);
+        }
+      `}</style>
+      
+      {/* Sidebar Navigation */}
+      <aside className="w-64 border-r border-white/5 bg-[#020617] hidden lg:flex flex-col sticky top-0 h-screen">
+        <div className="p-8 flex items-center gap-3">
+          <div className="bg-orange-500 p-2.5 rounded-xl"><Globe className="text-black w-5 h-5" /></div>
+          <div>
+            <h1 className="text-lg font-black tracking-tighter uppercase italic leading-none">IVS</h1>
+            <p className="text-[8px] font-black text-slate-500 tracking-[0.2em]">LEARNING.TOP</p>
+          </div>
+        </div>
+        <nav className="flex-1 px-4 space-y-1.5 mt-6">
+          {navigation.map(tab => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id as ViewTab)}
+              className={`w-full flex items-center gap-3 px-5 py-3.5 rounded-2xl text-sm font-bold transition-all ${
+                activeTab === tab.id 
+                ? 'bg-orange-500/10 text-orange-500 border border-orange-500/20' 
+                : 'text-slate-500 hover:text-slate-100 hover:bg-slate-800/30'
+              }`}
+            >
+              <tab.icon size={18} />
+              {tab.label}
+            </button>
+          ))}
+        </nav>
+      </aside>
+
+      <main className="flex-1 flex flex-col">
+        {/* Header */}
+        <header className="h-20 border-b border-white/5 bg-[#020617]/80 backdrop-blur-2xl flex items-center justify-between px-6 md:px-10 sticky top-0 z-40">
+          <div className="flex items-center gap-4 lg:hidden">
+            <Globe className="text-orange-500 w-6 h-6" />
+            <h1 className="text-sm font-black tracking-tighter uppercase italic">IVS</h1>
+          </div>
+          <div className="hidden md:flex items-center gap-2">
+            <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></div>
+            <h2 className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-400">{activeTab} system online</h2>
+          </div>
+          <div className="flex items-center gap-4">
+            <button onClick={() => setIsAivyOpen(!isAivyOpen)} className="bg-slate-800/50 p-2.5 rounded-2xl relative border border-white/5 group">
+              <MessageSquare size={18} className="text-orange-400 group-hover:scale-110 transition-transform" />
+            </button>
+            <div className="relative" ref={authMenuRef}>
+              {currentUser ? (
+                <button onClick={() => setIsAuthMenuOpen(!isAuthMenuOpen)} className="flex items-center gap-3 bg-slate-900/80 border border-white/10 pl-2 pr-4 py-1.5 rounded-2xl hover:bg-slate-800 transition-all">
+                  <img src={currentUser.photoURL || ''} alt="avatar" className="w-8 h-8 rounded-xl bg-orange-500 object-cover" />
+                  <div className="text-left hidden sm:block">
+                    <p className="text-[10px] font-black text-slate-100 uppercase truncate max-w-[80px]">{currentUser.displayName}</p>
+                    <p className="text-[8px] font-bold text-orange-500 uppercase">{currentUser.role}</p>
+                  </div>
+                  <ChevronDown size={14} className="text-slate-500" />
+                </button>
+              ) : (
+                <button onClick={() => setIsAuthMenuOpen(!isAuthMenuOpen)} className="flex items-center gap-2 bg-white text-black px-5 py-2.5 rounded-2xl text-xs font-black uppercase tracking-tight hover:bg-slate-200 transition-all">
+                  <LogIn size={16} /> Sign In
+                </button>
+              )}
+              {isAuthMenuOpen && (
+                <div className="absolute right-0 mt-3 w-64 bg-slate-900 border border-white/10 rounded-[2rem] shadow-2xl p-5 animate-in fade-in zoom-in-95 duration-200">
+                  {currentUser ? (
+                    <div className="space-y-3 pt-2">
+                      <button onClick={() => { setActiveTab('settings'); setIsAuthMenuOpen(false); }} className="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800 text-sm font-bold transition-all text-slate-300">
+                        <UserIcon size={18} /> Profile & Settings
+                      </button>
+                      <button onClick={handleLogout} className="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-rose-500/10 text-rose-500 text-sm font-bold transition-all">
+                        <LogOut size={18} /> Terminate
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="space-y-4 pt-2">
+                      <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 text-center">Establish Link</p>
+                      <button onClick={() => handleSocialLogin('google')} className="w-full flex items-center gap-3 px-4 py-4 bg-white text-black rounded-xl text-xs font-black uppercase hover:opacity-90">
+                        <Globe size={16} /> Google Account
+                      </button>
+                      <button onClick={() => handleSocialLogin('facebook')} className="w-full flex items-center gap-3 px-4 py-4 bg-[#1877F2] text-white rounded-xl text-xs font-black uppercase hover:opacity-90">
+                        <Facebook size={16} /> Facebook Account
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        </header>
+
+        <div className="p-6 md:p-12 max-w-7xl mx-auto w-full">
+          {activeTab === 'dashboard' && (
+            <div className="space-y-12 animate-in fade-in slide-in-from-bottom-6 duration-700">
+              {/* Main Banner */}
+              <div className="bg-gradient-to-br from-slate-900 to-black border border-white/5 p-8 md:p-14 rounded-[3rem] relative overflow-hidden shadow-2xl">
+                <div className="absolute top-0 right-0 w-64 h-64 bg-orange-500/10 blur-[100px] rounded-full"></div>
+                <div className="relative z-10">
+                  <p className="text-[10px] font-black text-slate-500 uppercase tracking-[0.5em] mb-4">IVS Learning Core Node</p>
+                  <h3 className="text-4xl md:text-7xl font-black italic tracking-tighter text-white leading-[0.85] mb-6">
+                    HỆ SINH THÁI <span className="text-orange-500">TRI THỨC</span> <br/> TƯƠNG LAI
+                  </h3>
+                  <div className="flex flex-wrap items-center gap-4 mt-8">
+                     <div className="bg-white/5 border border-white/10 px-6 py-3 rounded-2xl backdrop-blur-md">
+                        <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">Tiến độ cá nhân</p>
+                        <p className="text-lg font-black text-white italic">{progressPercent}% Hoàn thành</p>
+                     </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Course Categories Showcase */}
+              <div className="space-y-8">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div>
+                    <h4 className="text-xl md:text-2xl font-black italic uppercase tracking-tighter text-white">Chương trình đào tạo</h4>
+                    <p className="text-slate-500 text-xs font-bold uppercase tracking-widest">Khám phá các lộ trình chuyên sâu</p>
+                  </div>
+                  <button onClick={() => setActiveTab('explore')} className="flex items-center gap-2 text-[10px] font-black uppercase text-orange-500 hover:text-orange-400 transition-colors">
+                    Xem tất cả <Rocket size={14} />
+                  </button>
+                </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  {LEARNING_NODES.map((node) => (
+                    <div 
+                      key={node.id}
+                      onClick={() => setActiveTab('explore')}
+                      className={`group cursor-pointer bg-gradient-to-br ${node.color} border border-white/5 p-8 rounded-[2.5rem] transition-all hover:-translate-y-2 ${node.borderColor} node-glow`}
+                    >
+                      <div className={`${node.accent} mb-6 transition-transform group-hover:scale-110 duration-500`}>
+                        {node.icon}
+                      </div>
+                      <h5 className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] mb-1">{node.subtitle}</h5>
+                      <h3 className="text-2xl font-black italic uppercase tracking-tighter text-white mb-4">{node.title}</h3>
+                      <p className="text-xs text-slate-400 font-medium leading-relaxed mb-6">{node.desc}</p>
+                      <div className="flex items-center gap-2 text-[9px] font-black uppercase tracking-widest text-slate-100 opacity-60 group-hover:opacity-100 transition-opacity">
+                        Explore Node <ChevronUp className="rotate-90" size={12} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Action Grid */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-8">
+                <div className="bg-slate-900/30 border border-white/5 p-8 rounded-[2.5rem] backdrop-blur-md relative group overflow-hidden">
+                  <h3 className="text-sm md:text-base font-black mb-8 flex items-center gap-3 uppercase tracking-widest"><Zap size={20} className="text-orange-500" /> AI Roadmapper</h3>
+                  <form onSubmit={(e) => { e.preventDefault(); handleGenerate(); }} className="space-y-5">
+                    <input type="text" value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="Nhập từ khóa (ví dụ: AI, React)..." className="w-full bg-slate-950/50 border border-white/10 rounded-2xl py-5 px-8 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/30 font-bold transition-all" />
+                    <button onClick={handleGenerate} disabled={generating} className="w-full bg-orange-500 hover:bg-orange-400 disabled:opacity-50 text-black font-black py-5 rounded-2xl flex items-center justify-center gap-3 uppercase text-sm transition-all shadow-xl shadow-orange-500/10">
+                      {generating ? <RefreshCcw size={20} className="animate-spin" /> : <Sparkles size={20} />}
+                      {generating ? "Initializing..." : "Run Protocol"}
+                    </button>
+                  </form>
+                  {!currentUser && <div className="absolute inset-0 bg-slate-950/60 backdrop-blur-[2px] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                    <button onClick={() => setIsAuthMenuOpen(true)} className="bg-white text-black px-6 py-3 rounded-xl font-black text-[10px] tracking-widest uppercase">Identity Link Required</button>
+                  </div>}
+                </div>
+                <StatsDashboard tasks={tasks} />
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'explore' && (
+            <div className="space-y-10 animate-in fade-in duration-700">
+              <div className="flex flex-col md:flex-row justify-between items-end gap-6">
+                <div>
+                  <h2 className="text-3xl md:text-5xl font-black italic tracking-tighter uppercase leading-none">Learning Vault</h2>
+                  <p className="text-slate-500 text-sm font-bold tracking-widest mt-2">GLOBAL KNOWLEDGE NODES • OPEN ACCESS</p>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <CourseCard course={{ id: 1, title: "IVS English Mastery: Communication", category: "Academy", level: "intermediate", rating: 4.9, students: 1200, price: "PREMIUM", icon: "🇬🇧" }} onEnroll={() => { if(!currentUser) setIsAuthMenuOpen(true); else setActiveTab('missions'); }} />
+                <CourseCard course={{ id: 2, title: "High-Octane React & Next.js", category: "Celestech", level: "advanced", rating: 5.0, students: 850, price: "FREE", icon: "⚛️" }} onEnroll={() => { if(!currentUser) setIsAuthMenuOpen(true); else setActiveTab('missions'); }} />
+                <CourseCard course={{ id: 3, title: "Strategic HR Management", category: "Consulting", level: "beginner", rating: 4.8, students: 500, price: "PREMIUM", icon: "👔" }} onEnroll={() => { if(!currentUser) setIsAuthMenuOpen(true); else setActiveTab('missions'); }} />
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'settings' && currentUser && (
+             <div className="animate-in fade-in duration-700 space-y-10">
+              <div className="bg-slate-900/50 border border-white/5 p-8 rounded-[3rem] overflow-hidden">
+                <div className="relative h-32 bg-gradient-to-r from-orange-600/20 to-blue-600/20 -mx-8 -mt-8 mb-16 border-b border-white/5 flex items-end px-8 pb-4">
+                  <div className="flex items-end gap-6 translate-y-10">
+                    <div className="relative group">
+                      <img src={currentUser.photoURL || ''} className="w-24 h-24 rounded-[2rem] border-4 border-slate-950 bg-slate-900 object-cover shadow-2xl" />
+                      <div className="absolute inset-0 flex items-center justify-center bg-black/40 rounded-[2rem] opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
+                        <Camera size={24} className="text-white" />
+                      </div>
+                    </div>
+                    <div className="pb-2">
+                      <h2 className="text-2xl font-black italic uppercase tracking-tighter text-white">{currentUser.displayName}</h2>
+                      <p className="text-[10px] font-black text-orange-500 uppercase tracking-widest flex items-center gap-2">
+                        <Fingerprint size={12} /> Access Tier: {currentUser.role}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="ml-auto pb-2">
+                    {syncing ? (
+                      <span className="text-[9px] font-black uppercase text-orange-500 flex items-center gap-2 animate-pulse">
+                         <RefreshCcw size={12} className="animate-spin" /> Synchronizing...
+                      </span>
+                    ) : (
+                      <span className="text-[9px] font-black uppercase text-emerald-500 flex items-center gap-2">
+                        <ShieldCheck size={12} /> Neural Node Verified
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 pt-4">
+                  <div className="space-y-8">
+                    <div className="space-y-6">
+                      <h4 className="text-[10px] font-black uppercase text-slate-500 tracking-[0.2em] flex items-center gap-2">
+                        <UserIcon size={14} /> Neural Metadata
+                      </h4>
+                      <div className="space-y-4">
+                        <div className="grid gap-2">
+                          <label className="text-[10px] font-bold text-slate-500 uppercase ml-1">Identity Alias</label>
+                          <input type="text" defaultValue={currentUser.displayName} onBlur={(e) => handleUpdateProfile({ displayName: e.target.value })} className="w-full bg-slate-950/50 border border-white/5 rounded-2xl px-5 py-4 text-sm font-bold focus:ring-1 focus:ring-orange-500/50 outline-none transition-all" />
+                        </div>
+                        <div className="grid gap-2">
+                          <label className="text-[10px] font-bold text-slate-500 uppercase ml-1">Avatar Terminal (URL)</label>
+                          <input type="text" defaultValue={currentUser.photoURL} onBlur={(e) => handleUpdateProfile({ photoURL: e.target.value })} placeholder="https://..." className="w-full bg-slate-950/50 border border-white/5 rounded-2xl px-5 py-4 text-sm font-bold focus:ring-1 focus:ring-orange-500/50 outline-none transition-all" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-8">
+                     <div className="p-8 bg-orange-500/[0.03] border border-orange-500/10 rounded-[2.5rem]">
+                        <h4 className="text-sm font-black italic uppercase tracking-tighter text-orange-500 mb-4 flex items-center gap-2">
+                           <Shield size={18} /> Distributed Security
+                        </h4>
+                        <p className="text-[11px] text-slate-400 font-medium leading-relaxed uppercase tracking-tight">
+                           Hồ sơ của bạn được mã hóa và lưu trữ tại nút IVS (Firestore). Phân quyền tự động áp dụng trên toàn bộ hệ sinh thái IVS.
+                        </p>
+                     </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'missions' && (
+            <div className="animate-in fade-in duration-700">
+               {!currentUser ? (
+                  <div className="p-20 text-center bg-slate-900/30 rounded-[3rem] border border-slate-800">
+                    <Target size={64} className="mx-auto mb-6 text-slate-700" />
+                    <h3 className="text-2xl font-black uppercase italic mb-4">Protocol Locked</h3>
+                    <p className="text-slate-500 max-w-sm mx-auto mb-8 font-medium">Please establish an Identity Link to access your personal Mission Control.</p>
+                    <button onClick={() => setIsAuthMenuOpen(true)} className="bg-white text-black px-10 py-4 rounded-2xl font-black uppercase text-sm tracking-widest hover:opacity-90">Sign In Now</button>
+                  </div>
+               ) : (
+                <div className="bg-slate-900/40 border border-white/5 rounded-[3rem] overflow-hidden shadow-2xl backdrop-blur-xl">
+                  <div className="p-8 md:p-10 border-b border-white/5 bg-slate-900/50 flex items-center justify-between">
+                    <h2 className="text-xl md:text-3xl font-black italic tracking-tighter flex items-center gap-4 uppercase">
+                      <Terminal className="text-orange-500" /> Mission Log
+                    </h2>
+                  </div>
+                  <div className="divide-y divide-white/5">
+                    {tasks.length === 0 ? (
+                      <div className="p-24 text-center text-slate-700">
+                        <BookOpen size={64} className="mx-auto mb-6 opacity-20" />
+                        <p className="text-sm font-bold uppercase tracking-[0.3em]">No active protocols.</p>
+                      </div>
+                    ) : (
+                      tasks.map(task => (
+                        <TaskItem key={task.id} task={task} onToggle={handleToggleTask} onDelete={handleDeleteTask} onUpdate={handleUpdateTask} />
+                      ))
+                    )}
+                  </div>
+                </div>
+               )}
+            </div>
+          )}
+
+          {activeTab === 'ecosystem' && (
+            <div className="animate-in fade-in duration-700 space-y-10">
+              <div className="flex flex-col md:flex-row justify-between items-end gap-6">
+                <div>
+                  <h2 className="text-3xl md:text-5xl font-black italic tracking-tighter uppercase leading-none">IVS Ecosystem</h2>
+                  <p className="text-slate-500 text-sm font-bold tracking-widest mt-2">MICRO-SERVICES • SSO READY</p>
+                </div>
+                <div className="flex gap-2 bg-slate-900/50 p-1.5 rounded-2xl border border-white/5">
+                  {ECO_CATEGORIES.map(cat => (
+                    <button key={cat} onClick={() => setEcoFilter(cat)} className={`px-5 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${ecoFilter === cat ? 'bg-orange-500 text-black shadow-lg shadow-orange-500/20' : 'text-slate-500 hover:text-slate-300'}`}>
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {IVS_ECOSYSTEM.filter(app => ecoFilter === "All" || app.category === ecoFilter).map((app, i) => (
+                  <a key={i} href={app.url} target="_blank" rel="noopener noreferrer" className="bg-slate-900/50 border border-slate-800 p-8 rounded-[2.5rem] hover:border-orange-500/50 transition-all group relative overflow-hidden">
+                    <div className="absolute top-0 right-0 p-4 opacity-0 group-hover:opacity-100 transition-opacity"><ExternalLink size={16} className="text-orange-500" /></div>
+                    <div className="text-4xl group-hover:scale-110 transition-transform duration-500">{app.icon}</div>
+                    <h4 className="text-lg font-black group-hover:text-orange-500 transition-colors uppercase tracking-tight">{app.name}</h4>
+                    <p className="text-[11px] text-slate-500 mt-3 leading-relaxed font-medium line-clamp-2">{app.desc}</p>
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'analytics' && (
+            <div className="animate-in fade-in duration-700 space-y-10">
+               <div className="grid grid-cols-2 md:grid-cols-2 gap-6">
+                  {[
+                    { label: 'Module Progress', val: `${progressPercent}%`, color: 'text-emerald-400' },
+                    { label: 'System Tier', val: currentUser?.role || 'Guest', color: 'text-blue-400' },
+                  ].map((stat, i) => (
+                    <div key={i} className="bg-slate-900/50 p-8 rounded-[2rem] border border-white/5">
+                      <p className="text-slate-500 text-[9px] font-black uppercase tracking-widest mb-2">{stat.label}</p>
+                      <h4 className={`text-2xl md:text-3xl font-black italic ${stat.color}`}>{stat.val}</h4>
+                    </div>
+                  ))}
+               </div>
+               <div className="bg-slate-900/40 border border-white/5 p-10 rounded-[3rem] h-96 flex items-center justify-center text-slate-700 font-black uppercase tracking-[0.5em]">[ Efficiency Vectors Active ]</div>
+            </div>
+          )}
+        </div>
+      </main>
+
+      {/* Mobile Nav */}
+      <nav className="lg:hidden fixed bottom-0 left-0 right-0 h-20 bg-[#020617]/95 backdrop-blur-3xl border-t border-white/5 z-50 flex items-center justify-around px-4">
+        {navigation.slice(0, 5).map(tab => (
+          <button key={tab.id} onClick={() => setActiveTab(tab.id as ViewTab)} className={`flex flex-col items-center gap-1.5 transition-all ${activeTab === tab.id ? 'text-orange-500' : 'text-slate-500'}`}>
+            <tab.icon size={22} className={activeTab === tab.id ? 'drop-shadow-[0_0_10px_rgba(249,115,22,0.6)]' : ''} />
+            <span className="text-[8px] font-black uppercase tracking-widest">{tab.label}</span>
+          </button>
+        ))}
+      </nav>
+
+      {/* Aivy Assistant Window */}
+      {isAivyOpen && (
+        <div className="fixed inset-y-0 right-0 w-full sm:w-96 bg-slate-950 border-l border-white/10 z-[60] shadow-2xl flex flex-col animate-in slide-in-from-right duration-500">
+          <div className="p-6 border-b border-white/10 flex items-center justify-between bg-slate-900/50 backdrop-blur-xl">
+            <div className="flex items-center gap-3">
+              <div className="bg-orange-500 p-2 rounded-xl"><MessageSquare size={18} className="text-black" /></div>
+              <div>
+                <h3 className="font-black italic uppercase tracking-tighter">Aivy Assistant</h3>
+                <p className="text-[8px] font-black text-emerald-400 tracking-widest uppercase">Protocol Active</p>
+              </div>
+            </div>
+            <button onClick={() => setIsAivyOpen(false)} className="text-slate-500 hover:text-white transition-colors">
+              <X size={20} />
+            </button>
+          </div>
+          <div className="flex-1 overflow-y-auto p-6 space-y-6 custom-scrollbar">
+            {chatHistory.map((msg, i) => (
+              <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                <div className={`max-w-[85%] p-4 rounded-2xl text-xs font-bold leading-relaxed ${msg.role === 'user' ? 'bg-orange-500 text-black rounded-tr-none' : 'bg-slate-900 border border-white/10 text-slate-100 rounded-tl-none'}`}>
+                  {msg.text}
+                </div>
+              </div>
+            ))}
+            <div ref={chatEndRef} />
+          </div>
+          <form onSubmit={handleAivyChat} className="p-6 border-t border-white/10 bg-slate-900/50">
+            <div className="relative">
+              <input type="text" value={aivyInput} onChange={(e) => setAivyInput(e.target.value)} placeholder="Ask Aivy anything..." className="w-full bg-slate-950 border border-white/10 rounded-2xl py-4 pl-6 pr-14 text-sm focus:outline-none focus:ring-1 focus:ring-orange-500/50 font-bold transition-all" />
+              <button type="submit" className="absolute right-3 top-1/2 -translate-y-1/2 bg-orange-500 p-2 rounded-xl hover:bg-orange-400"><Send size={16} className="text-black" /></button>
+            </div>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default App;

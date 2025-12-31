@@ -1,22 +1,25 @@
 {
-  "name": "ivslearning-hub",
-  "version": "1.0.0",
-  "description": "IVS Learning Hub - Online Learning Platform",
+  "name": "ivs-learning-hub",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
   "scripts": {
-    "dev": "npx http-server -p 8000 -c-1",
-    "start": "npx http-server -p 8000 -c-1",
-    "build": "echo \"No build step defined — this is a static site. Use start/dev to serve files.\""
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
   },
   "dependencies": {
-    "bottleneck": "^2.19.5",
-    "chai": "^4.3.10",
-    "cors": "^2.8.5",
-    "dotenv": "^17.2.3",
-    "express": "^5.1.0",
-    "express-rate-limit": "^8.2.1",
-    "firebase": "^12.6.0",
-    "helmet": "^8.1.0",
-    "sinon": "^21.0.0",
-    "supertest": "^7.1.4"
+    "lucide-react": "^0.562.0",
+    "@google/genai": "^1.34.0",
+    "react": "^19.2.3",
+    "recharts": "^3.6.0",
+    "react-dom": "^19.2.3",
+    "firebase": "^12.7.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "typescript": "~5.8.2",
+    "vite": "^6.2.0"
   }
 }
