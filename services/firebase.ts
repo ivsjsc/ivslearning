@@ -19,17 +19,31 @@ import {
   serverTimestamp 
 } from 'firebase/firestore';
 
-// Cấu hình Firebase thực tế (Cần thay thế các giá trị này bằng config từ Firebase Console của bạn)
+// Firebase configuration for project ivs-159a7
 const firebaseConfig = {
-  apiKey: process.env.API_KEY,
-  authDomain: "ivslearning-top.firebaseapp.com",
-  projectId: "ivslearning-top",
-  storageBucket: "ivslearning-top.appspot.com",
-  messagingSenderId: "123456789",
-  appId: "1:123456789:web:abcdef"
+  apiKey: "AIzaSyAOxCF0PhA6s3DtvETux-kXGTXRTlpL4vs",
+  authDomain: "ivs-159a7.firebaseapp.com",
+  projectId: "ivs-159a7",
+  storageBucket: "ivs-159a7.firebasestorage.app",
+  messagingSenderId: "452959273724",
+  appId: "1:452959273724:web:e4751aeecafe92ee040d79",
+  measurementId: "G-1H5PFQ4HJ6"
 };
 
 const app = initializeApp(firebaseConfig);
+// Initialize Analytics only in browser
+let analytics: any = null;
+try {
+  // Dynamic import to avoid errors in non-browser environments
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  const { getAnalytics } = require('firebase/analytics');
+  if (typeof window !== 'undefined') {
+    analytics = getAnalytics(app);
+  }
+} catch (e) {
+  // Analytics not available in this environment
+}
+
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 
