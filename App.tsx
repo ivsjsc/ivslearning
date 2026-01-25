@@ -104,10 +104,17 @@ const App: React.FC = () => {
   const handleSocialLogin = async (provider: 'google' | 'facebook') => {
     try {
       const targetProvider = provider === 'google' ? googleProvider : facebookProvider;
-      await signInWithPopup(auth, targetProvider);
-      setIsAuthMenuOpen(false);
+      const result = await signInWithPopup(auth, targetProvider);
+      if (result.user) {
+        await syncUserToFirestore(result.user);
+        setIsAuthMenuOpen(false);
+      }
     } catch (error: any) {
-      alert("Neural Link failed: " + error.message);
+      const errorMsg = error.code === 'auth/popup-closed-by-user' 
+        ? 'Neural Link bị đóng' 
+        : 'Neural Link failed: ' + error.message;
+      console.error('Social login error:', error);
+      alert(errorMsg);
     }
   };
 

@@ -3,9 +3,29 @@ import { getFirestore, doc, setDoc } from 'https://www.gstatic.com/firebasejs/12
 import { setUserDoc } from '/js/auth-utils.js';
 
 document.addEventListener('DOMContentLoaded', function() {
-    const auth = window.firebaseAuth;
+    // Wait for Firebase initialization if not yet ready
+    let auth = window.firebaseAuth;
     if (!auth) {
-        console.error('Firebase Auth not initialized');
+        // Listen for firebase-ready event
+        document.addEventListener('firebase-ready', function(e) {
+            auth = e.detail.auth;
+            initAuthForm(auth);
+        });
+        // If firebase-init.js didn't load, give 3 second timeout
+        setTimeout(() => {
+            if (!window.firebaseAuth) {
+                console.error('Firebase Auth not initialized after 3 seconds');
+                showMessage('Lỗi: Firebase chưa khởi động. Vui lòng tải lại trang.', 'error');
+            }
+        }, 3000);
+        return;
+    }
+    initAuthForm(auth);
+});
+
+function initAuthForm(auth) {
+    if (!auth) {
+        console.error('Firebase Auth is not available');
         return;
     }
 
@@ -47,61 +67,74 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     // Form submit
-    authForm.addEventListener('submit', async function(e) {
-        e.preventDefault();
+    if (authForm) {
+        authForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
 
-        const email = document.getElementById('email').value;
-        const password = document.getElementById('password').value;
+            const emailInput = document.getElementById('email');
+            const passwordInput = document.getElementById('password');
+            
+            if (!emailInput || !passwordInput) {
+                showMessage('Lỗi: Form không được tìm thấy. Vui lòng tải lại trang.', 'error');
+                return;
+            }
 
-        if (!email || !password) {
-            showMessage('Vui lòng điền đầy đủ thông tin', 'error');
-            return;
-        }
+            const email = emailInput.value;
+            const password = passwordInput.value;
 
-        setLoading(true);
+            if (!email || !password) {
+                showMessage('Vui lòng điền đầy đủ thông tin', 'error');
+                return;
+            }
 
-        try {
-            if (isLoginMode) {
-                // Login
+            setLoading(true);
+
+            try {
+                if (isLoginMode) {
+                    // Login
                     const userCredential = await signInWithEmailAndPassword(auth, email, password);
-                showMessage('Đăng nhập thành công!', 'success');
-                try { if (userCredential && userCredential.user) await setUserDoc(userCredential.user); } catch (err) { console.warn('Auth: failed to update user profile after login', err); }
-                // Redirect to dashboard
-                setTimeout(() => {
-                    window.location.href = 'dashboard.html';
-                }, 1000);
-            } else {
-                // Register
-                const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-                showMessage('Đăng ký thành công!', 'success');
-                try { if (userCredential && userCredential.user) await setUserDoc(userCredential.user, { role: 'student', createdAt: new Date().toISOString() }); } catch (err) { console.warn('Auth: failed to create user profile after signup', err); }
-                // Switch to login mode
-                isLoginMode = true;
-                updateUI();
+                    showMessage('Đăng nhập thành công!', 'success');
+                    try { if (userCredential && userCredential.user) await setUserDoc(userCredential.user); } catch (err) { console.warn('Auth: failed to update user profile after login', err); }
+                    // Redirect to dashboard
+                    setTimeout(() => {
+                        window.location.href = 'dashboard.html';
+                    }, 1000);
+                } else {
+                    // Register
+                    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                    showMessage('Đăng ký thành công!', 'success');
+                    try { if (userCredential && userCredential.user) await setUserDoc(userCredential.user, { role: 'student', createdAt: new Date().toISOString() }); } catch (err) { console.warn('Auth: failed to create user profile after signup', err); }
+                    // Switch to login mode
+                    isLoginMode = true;
+                    updateUI();
+                }
+            } catch (error) {
+                let errorMessage = 'Đã xảy ra lỗi';
+                switch (error.code) {
+                    case 'auth/user-not-found':
+                        errorMessage = 'Email chưa được đăng ký';
+                        break;
+                    case 'auth/wrong-password':
+                        errorMessage = 'Mật khẩu không đúng';
+                        break;
+                    case 'auth/email-already-in-use':
+                        errorMessage = 'Email đã được sử dụng';
+                        break;
+                    case 'auth/weak-password':
+                        errorMessage = 'Mật khẩu quá yếu (tối thiểu 6 ký tự)';
+                        break;
+                    case 'auth/invalid-email':
+                        errorMessage = 'Địa chỉ email không hợp lệ';
+                        break;
+                    default:
+                        errorMessage = error.message || 'Đã xảy ra lỗi. Vui lòng thử lại.';
+                }
+                showMessage(errorMessage, 'error');
+            } finally {
+                setLoading(false);
             }
-        } catch (error) {
-            let errorMessage = 'Đã xảy ra lỗi';
-            switch (error.code) {
-                case 'auth/user-not-found':
-                    errorMessage = 'Email chưa được đăng ký';
-                    break;
-                case 'auth/wrong-password':
-                    errorMessage = 'Mật khẩu không đúng';
-                    break;
-                case 'auth/email-already-in-use':
-                    errorMessage = 'Email đã được sử dụng';
-                    break;
-                case 'auth/weak-password':
-                    errorMessage = 'Mật khẩu quá yếu';
-                    break;
-                default:
-                    errorMessage = error.message;
-            }
-            showMessage(errorMessage, 'error');
-        } finally {
-            setLoading(false);
-        }
-    });
+        });
+    }
 
     function updateUI() {
         if (isLoginMode) {

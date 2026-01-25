@@ -15,10 +15,9 @@ if (typeof window.componentLog !== 'function') {
     window.componentLog = (msg, level = 'error') => console[level](msg); // Fallback
 }
 
-// Firebase configuration skeleton. apiKey intentionally left empty for environments
-// where it will be injected at runtime. Do NOT initialize Auth if apiKey is missing.
+// Firebase configuration with proper API key for IVS project
 const firebaseConfig = {
-    apiKey: "", // may be provided at runtime by hosting environment
+    apiKey: "AIzaSyAOxCF0PhA6s3DtvETux-kXGTXRTlpL4vs",
     authDomain: "ivs-159a7.firebaseapp.com",
     projectId: "ivs-159a7",
     storageBucket: "ivs-159a7.appspot.com",
@@ -29,9 +28,9 @@ const firebaseConfig = {
 // Expose a safe initializer on window. Consumers should call initializeFirebase() and
 // check for returned objects rather than relying on global variables.
 window.initializeFirebase = async function() {
-    // If apiKey is empty, do not attempt to initialize Firebase Auth; return nulls
+    // Proceed with Firebase initialization since apiKey is now set
     if (!firebaseConfig.apiKey || firebaseConfig.apiKey.trim().length === 0) {
-        window.componentLog('[Firebase Init] apiKey is empty; skipping Firebase SDK initialization.');
+        window.componentLog('[Firebase Init] WARNING: apiKey is empty; Firebase Auth will not work properly.');
         return { app: null, auth: null, db: null };
     }
 
@@ -76,23 +75,24 @@ window.initializeFirebase = async function() {
         window.firebaseApp = app;
         window.firebaseAuth = auth;
         window.firebaseDB = db;
-        window.componentLog && window.componentLog('[Firebase Init] Exposed window.firebaseAuth and window.firebaseDB', 'info');
+        window.componentLog && window.componentLog('[Firebase Init] Firebase fully initialized with Auth and Firestore.', 'info');
         document.dispatchEvent(new CustomEvent('firebase-ready', { detail: { app, auth, db } }));
-        }
 
         // Run auth init but don't block the initializer on it.
         initializeFirebaseAuth().catch(e => window.componentLog('[Firebase Init] Auth init error: ' + e.message, 'error'));
 
         return { app, auth, db };
-    } catch (err) {
         window.componentLog('[Firebase Init] Error loading Firebase SDKs: ' + err.message, 'error');
         return { app: null, auth: null, db: null };
     }
 };
 
-// For convenience, attempt to auto-initialize if apiKey is present on the window
-// (some hosting environments inject it before scripts run).
-if (window.__firebaseApiKeyProvided) {
-    firebaseConfig.apiKey = window.__firebaseApiKeyProvided;
-    window.initializeFirebase();
-}
+// Auto-initialize Firebase on script load with proper error handling
+(async function() {
+    try {
+        await window.initializeFirebase();
+        window.componentLog && window.componentLog('[Firebase Init] Firebase auto-init completed successfully.', 'info');
+    } catch (err) {
+        window.componentLog && window.componentLog('[Firebase Init] Auto-init error: ' + err.message, 'error');
+    }
+})();
