@@ -64,12 +64,115 @@ const LEARNING_NODES = [
 ];
 
 const IVS_ECOSYSTEM = [
-  { name: "Aivy Architect", url: "https://aivy-architect.web.app", icon: "🏛️", desc: "Kiến trúc sư ảo: Tư vấn không gian thông minh.", category: "Specialized" },
-  { name: "Aivy English Testing", url: "https://aivy-testing.web.app", icon: "📝", desc: "Khảo sát và đánh giá năng lực tiếng Anh.", category: "Learning" },
-  { name: "Aivy CV Creator", url: "https://cv-w-aivy.web.app", icon: "📄", desc: "Tạo CV chuyên nghiệp với sự hỗ trợ từ AI.", category: "Creative" },
-  { name: "Homestay Easy", url: "https://homestayeasy.web.app", icon: "🏠", desc: "Giải pháp quản lý nhà trọ tối ưu.", category: "Management" },
-  { name: "Moonflow Health", url: "https://moonflow.web.app", icon: "🌙", desc: "Theo dõi sức khỏe thông minh.", category: "Specialized" },
-  { name: "Kho Truyện IVS", url: "https://ivsacademy.edu.vn/Pages/apps/story/", icon: "📚", desc: "Thế giới truyện đọc giải trí đa dạng.", category: "Media" },
+  {
+    name: "Aivy Architect",
+    url: "https://aivy-architect.web.app",
+    icon: "🏛️",
+    desc: "Trợ lý AI chuyên nghiệp tích hợp kiến thức Kỹ sư & Kiến trúc sư. Hỗ trợ phân tích kết cấu, tối ưu không gian và phác họa ý tưởng 3D.",
+    category: "Specialized"
+  },
+  {
+    name: "AIVY English Testing Placement",
+    url: "https://aivy-testing.web.app",
+    icon: "📝",
+    desc: "Nền tảng kiểm tra và đánh giá trình độ tiếng Anh tích hợp trí tuệ nhân tạo Aivy.",
+    category: "Learning"
+  },
+  {
+    name: "Auto-fill with AI",
+    url: "https://cv-w-aivy.web.app",
+    icon: "🧾",
+    tagline: "Upload your existing CV (PDF, DOCX) to get started.",
+    desc: "Tự động điền thông tin và tối ưu hóa CV từ file PDF/DOCX hiện có bằng trí tuệ nhân tạo để bắt đầu nhanh chóng.",
+    category: "Creative"
+  },
+  {
+    name: "StaySmart",
+    url: "https://homestayeasy.web.app/",
+    icon: "🏘️",
+    tagline: "Nhà trọ IVS",
+    desc: "Nền tảng quản lý và tìm kiếm phòng trọ thông minh, tối ưu trải nghiệm cho người thuê và chủ nhà.",
+    category: "Management"
+  },
+  {
+    name: "Elearners K-12+",
+    url: "https://ilearners.web.app/",
+    icon: "🎓",
+    tagline: "App học tiếng Anh Elearners K-12+",
+    desc: "Nền tảng học tiếng Anh toàn diện cho học sinh từ mầm non đến trung học và người đi làm.",
+    category: "Learning"
+  },
+  {
+    name: "IVS KinderLink",
+    url: "https://ivskinderlink.web.app/",
+    icon: "🧸",
+    desc: "Hệ thống quản lý mầm non kết nối tương tác giữa nhà trường và phụ huynh thời gian thực.",
+    category: "Management"
+  },
+  {
+    name: "TAMI",
+    url: "https://tami.web.app/",
+    icon: "🌍",
+    tagline: "Chào mừng bạn đến với TAMI!",
+    desc: "Ứng dụng học tập kết hợp văn hóa và ngôn ngữ chuyên sâu cho mọi trình độ.",
+    category: "Learning"
+  },
+  {
+    name: "IVS Testing Placement",
+    url: "https://testingplacement.web.app/",
+    icon: "🧪",
+    tagline: "Đánh giá trình độ tiếng Anh chuyên nghiệp • Kết nối với ELearners",
+    desc: "Đánh giá trình độ tiếng Anh chuyên nghiệp và kết nối trực tiếp với lộ trình học tập tại ELearners.",
+    category: "Learning"
+  },
+  {
+    name: "Vethoi",
+    url: "https://vethoi.web.app/",
+    icon: "🚗",
+    tagline: "App demo book xe.",
+    desc: "Ứng dụng demo đặt xe trực tuyến, tối ưu hóa quá trình di chuyển và quản lý chuyến đi.",
+    category: "Management"
+  },
+  {
+    name: "Ledger2gether",
+    url: "https://ledger2gether.web.app/",
+    icon: "👛",
+    tagline: "Sổ chung",
+    desc: "Ứng dụng quản lý chi tiêu nhóm minh bạch, phù hợp cho gia đình hoặc hội nhóm chung phòng.",
+    category: "Management"
+  },
+  {
+    name: "Cocoa AI",
+    url: "https://cocoa-ai.web.app/",
+    icon: "🧠",
+    tagline: "Cocoa AI tâm lý học,",
+    desc: "Ứng dụng hỗ trợ tâm lý học sử dụng AI để thấu hiểu, phân tích và tư vấn cảm xúc cho người dùng.",
+    category: "Specialized"
+  },
+  {
+    name: "MoonFlow",
+    url: "https://moonflow.web.app/",
+    icon: "🌙",
+    tagline: "Theo dõi chu kỳ kinh nguyệt",
+    desc: "Trình theo dõi chu kỳ kinh nguyệt và sức khỏe phụ nữ thông minh, bảo mật và tinh tế.",
+    category: "Specialized"
+  },
+  {
+    name: "Luv Yoga",
+    url: "https://luv-yoga.web.app/",
+    icon: "🧘",
+    tagline: "App cho trung tâm Yoga",
+    desc: "Hệ thống quản lý trung tâm Yoga, đặt lịch tập và theo dõi tiến trình của từng học viên.",
+    category: "Creative"
+  },
+  {
+    name: "NurseFlow",
+    url: "https://nursefl0w.web.app/",
+    icon: "🩺",
+    tagline: "App cho sinh viên điều dưỡng",
+    desc: "Công cụ hỗ trợ chuyên dụng quản lý công việc và học tập cho sinh viên ngành điều dưỡng.",
+    category: "Specialized"
+  }
 ];
 
 const ECO_CATEGORIES = ["All", "Learning", "Management", "Specialized", "Creative", "Media"];
@@ -678,6 +781,9 @@ const App: React.FC = () => {
                     <div className="absolute top-0 right-0 p-4 opacity-0 group-hover:opacity-100 transition-opacity"><ExternalLink size={16} className="text-orange-500" /></div>
                     <div className="text-4xl group-hover:scale-110 transition-transform duration-500">{app.icon}</div>
                     <h4 className="text-lg font-black group-hover:text-orange-500 transition-colors uppercase tracking-tight">{app.name}</h4>
+                    {app.tagline && (
+                      <p className="text-[11px] text-slate-400 mt-2 font-semibold">{app.tagline}</p>
+                    )}
                     <p className="text-[11px] text-slate-500 mt-3 leading-relaxed font-medium line-clamp-2">{app.desc}</p>
                   </a>
                 ))}
