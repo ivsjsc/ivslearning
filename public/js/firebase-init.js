@@ -82,6 +82,7 @@ window.initializeFirebase = async function() {
         initializeFirebaseAuth().catch(e => window.componentLog('[Firebase Init] Auth init error: ' + e.message, 'error'));
 
         return { app, auth, db };
+    } catch (err) {
         window.componentLog('[Firebase Init] Error loading Firebase SDKs: ' + err.message, 'error');
         return { app: null, auth: null, db: null };
     }

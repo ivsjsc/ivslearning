@@ -100,11 +100,9 @@ function initAuthForm(auth) {
                         window.location.href = 'dashboard.html';
                     }, 1000);
                 } else {
-                    // Register
                     const userCredential = await createUserWithEmailAndPassword(auth, email, password);
                     showMessage('Đăng ký thành công!', 'success');
                     try { if (userCredential && userCredential.user) await setUserDoc(userCredential.user, { role: 'student', createdAt: new Date().toISOString() }); } catch (err) { console.warn('Auth: failed to create user profile after signup', err); }
-                    // Switch to login mode
                     isLoginMode = true;
                     updateUI();
                 }
@@ -129,6 +127,36 @@ function initAuthForm(auth) {
                     default:
                         errorMessage = error.message || 'Đã xảy ra lỗi. Vui lòng thử lại.';
                 }
+                showMessage(errorMessage, 'error');
+            } finally {
+                setLoading(false);
+            }
+        });
+    }
+
+    if (registerForm) {
+        registerForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const emailEl = document.getElementById('register-email') || document.getElementById('email');
+            const passEl = document.getElementById('register-password') || document.getElementById('password');
+            const email = emailEl ? emailEl.value : '';
+            const password = passEl ? passEl.value : '';
+            if (!email || !password) {
+                showMessage('Vui lòng điền đầy đủ thông tin', 'error');
+                return;
+            }
+            setLoading(true);
+            try {
+                const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                showMessage('Đăng ký thành công!', 'success');
+                try { if (userCredential && userCredential.user) await setUserDoc(userCredential.user, { role: 'student', createdAt: new Date().toISOString() }); } catch (err) { console.warn('Auth: failed to create user profile after signup', err); }
+                isLoginMode = true;
+                updateUI();
+            } catch (error) {
+                let errorMessage = error.message || 'Đã xảy ra lỗi';
+                if (error.code === 'auth/email-already-in-use') errorMessage = 'Email đã được sử dụng';
+                else if (error.code === 'auth/weak-password') errorMessage = 'Mật khẩu quá yếu (tối thiểu 6 ký tự)';
+                else if (error.code === 'auth/invalid-email') errorMessage = 'Địa chỉ email không hợp lệ';
                 showMessage(errorMessage, 'error');
             } finally {
                 setLoading(false);

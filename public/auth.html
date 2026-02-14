@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng nhập & Đăng ký - IVS Learning</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="/css/tailwind.css" rel="stylesheet">
+  <link href="/css/modern-ui.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <style>
+    body { font-family: "Be Vietnam Pro", system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji","Segoe UI Emoji", "Segoe UI Symbol"; }
+    .auth-container { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; background: linear-gradient(135deg, #0d1117 0%, #1a1a2e 100%); }
+    .auth-card { width: 100%; max-width: 420px; background: rgba(26,26,26,0.95); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 28px; }
+    .auth-title { text-align: center; margin-bottom: 16px; }
+    .auth-title h1 { font-size: 24px; font-weight: 700; }
+    .auth-sub { font-size: 14px; color: #9ca3af; }
+    .form-label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+    .form-input { width: 100%; padding: 12px 14px; border: 1px solid var(--color-border, rgba(255,255,255,0.12)); border-radius: 8px; background: var(--color-bg-secondary, rgba(255,255,255,0.05)); color: var(--color-text, #e5e7eb); outline: none; }
+    .form-input:focus { border-color: #58a6ff; box-shadow: 0 0 0 3px rgba(88,166,255,0.15); }
+    .auth-message { display: none; margin-bottom: 12px; padding: 10px 12px; border-radius: 8px; font-size: 14px; }
+    .auth-message.success { display: block; background: rgba(16,185,129,0.2); color: #10b981; border: 1px solid rgba(16,185,129,0.3); }
+    .auth-message.error { display: block; background: rgba(239,68,68,0.2); color: #ef4444; border: 1px solid rgba(239,68,68,0.3); }
+    .actions { display: flex; gap: 10px; margin-top: 16px; }
+    .btn-primary { flex: 1; padding: 12px 14px; border: none; border-radius: 8px; color: #fff; font-weight: 700; background: linear-gradient(135deg, #58a6ff 0%, #79c0ff 100%); cursor: pointer; }
+    .btn-secondary { flex: 1; padding: 12px 14px; border: 1px solid #22d3ee; border-radius: 8px; color: #22d3ee; background: transparent; font-weight: 700; cursor: pointer; }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(88,166,255,0.35); }
+    .btn-secondary:hover { background: rgba(34,211,238,0.06); transform: translateY(-2px); }
+    .forgot-password { text-align: center; margin-top: 10px; }
+    .forgot-password a { font-size: 12px; color: #22d3ee; text-decoration: none; }
+    .toggle { text-align: center; margin-top: 16px; }
+    .toggle a { color: #60a5fa; text-decoration: none; font-weight: 600; }
+  </style>
+</head>
+<body class="bg-ivs-bg text-ivs-text-primary">
+  <main class="auth-container">
+    <div class="auth-card">
+      <div class="auth-title">
+        <h1 class="auth-title-text">Đăng nhập</h1>
+        <p class="auth-sub">Truy cập IVS Learning Hub của bạn</p>
+      </div>
+      <div id="auth-message" class="auth-message"></div>
+      <form id="auth-form">
+        <div class="form-group">
+          <label for="email" class="form-label">Email</label>
+          <input id="email" type="email" class="form-input" required>
+        </div>
+        <div class="form-group" style="margin-top:12px">
+          <label for="password" class="form-label">Mật khẩu</label>
+          <input id="password" type="password" class="form-input" required>
+        </div>
+        <div class="forgot-password">
+          <a href="#" id="forgot-password-link">Quên mật khẩu?</a>
+        </div>
+        <div class="actions">
+          <button type="submit" id="auth-submit" class="btn-primary"><i class="fas fa-sign-in-alt"></i> Đăng nhập</button>
+          <button type="button" id="auth-signup" class="btn-secondary">Đăng ký</button>
+        </div>
+      </form>
+      <form id="register-form" class="hidden" style="display:none;margin-top:16px">
+        <div class="form-group">
+          <label for="register-email" class="form-label">Email</label>
+          <input id="register-email" type="email" class="form-input" required>
+        </div>
+        <div class="form-group" style="margin-top:12px">
+          <label for="register-password" class="form-label">Mật khẩu</label>
+          <input id="register-password" type="password" class="form-input" required>
+        </div>
+        <div class="actions">
+          <button type="submit" id="submit-btn" class="btn-primary">Đăng ký</button>
+        </div>
+      </form>
+      <div class="toggle">
+        <a href="#" id="toggle-form">Chưa có tài khoản? Đăng ký ngay</a>
+      </div>
+    </div>
+  </main>
+  <script defer src="/js/firebase-init.js"></script>
+  <script type="module" src="/js/auth.js"></script>
+</body>
+</html>
