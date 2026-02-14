@@ -28,6 +28,7 @@ import { generateRoadmap, chatWithAivy } from './services/geminiService';
 import ErrorBoundary from './components/ErrorBoundary';
 import LoadingSpinner from './components/LoadingSpinner';
 import Skeleton from './components/Skeleton';
+import OptimizedImage from './components/OptimizedImage';
 
 const LEARNING_NODES = [
   {
@@ -321,7 +322,13 @@ const App: React.FC = () => {
             <div className="relative" ref={authMenuRef}>
               {currentUser ? (
                 <button onClick={() => setIsAuthMenuOpen(!isAuthMenuOpen)} className="flex items-center gap-3 bg-slate-900/80 border border-white/10 pl-2 pr-4 py-1.5 rounded-2xl hover:bg-slate-800 transition-all">
-                  <img src={currentUser.photoURL || ''} alt="avatar" className="w-8 h-8 rounded-xl bg-orange-500 object-cover" />
+                  <OptimizedImage 
+                    src={currentUser.photoURL || '/images/team/default-avatar.png'} 
+                    alt="avatar" 
+                    className="w-8 h-8 rounded-xl bg-orange-500 object-cover" 
+                    width={32}
+                    height={32}
+                  />
                   <div className="text-left hidden sm:block">
                     <p className="text-[10px] font-black text-slate-100 uppercase truncate max-w-[80px]">{currentUser.displayName}</p>
                     <p className="text-[8px] font-bold text-orange-500 uppercase">{currentUser.role}</p>
@@ -511,7 +518,14 @@ const App: React.FC = () => {
                 <div className="relative h-32 bg-gradient-to-r from-orange-600/20 to-blue-600/20 -mx-8 -mt-8 mb-16 border-b border-white/5 flex items-end px-8 pb-4">
                   <div className="flex items-end gap-6 translate-y-10">
                     <div className="relative group">
-                      <img src={currentUser.photoURL || ''} className="w-24 h-24 rounded-[2rem] border-4 border-slate-950 bg-slate-900 object-cover shadow-2xl" />
+                      <OptimizedImage 
+                        src={currentUser.photoURL || '/images/team/default-avatar.png'} 
+                        alt="User avatar" 
+                        className="w-24 h-24 rounded-[2rem] border-4 border-slate-950 bg-slate-900 object-cover shadow-2xl" 
+                        width={96}
+                        height={96}
+                        priority
+                      />
                       <div className="absolute inset-0 flex items-center justify-center bg-black/40 rounded-[2rem] opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
                         <Camera size={24} className="text-white" />
                       </div>

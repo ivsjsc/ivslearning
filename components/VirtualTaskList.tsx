@@ -1,5 +1,5 @@
 import React from 'react';
-import { FixedSizeList as List } from 'react-window';
+import { List } from 'react-window';
 import { Task } from '../types';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import TaskItem from './TaskItem';
@@ -33,12 +33,11 @@ const VirtualTaskList: React.FC<VirtualTaskListProps> = ({ tasks, onToggle, onDe
       ) : (
         <List
           height={Math.min(tasks.length * 120, 600)} // Max height of 600px or dynamic based on tasks
-          itemCount={tasks.length}
-          itemSize={120} // Approximate height of each task item
+          rowCount={tasks.length}
+          rowHeight={120} // Approximate height of each task item
           overscanCount={5} // Number of items to render outside visible area
-        >
-          {Row}
-        </List>
+          rowRenderer={({ key, index, style }) => <Row key={key} index={index} style={style} />}
+        />
       )}
     </div>
   );
