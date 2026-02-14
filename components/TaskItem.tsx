@@ -1,5 +1,5 @@
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, memo } from 'react';
 import { CheckCircle2, Circle, Trash2, Sparkles, ExternalLink, ChevronRight, Clock, Layers, Pencil, X, Check } from 'lucide-react';
 import { Task } from '../types';
 import { getTaskResources } from '../services/geminiService';
@@ -11,7 +11,7 @@ interface TaskItemProps {
   onUpdate: (id: string, newText: string) => void;
 }
 
-const TaskItem: React.FC<TaskItemProps> = ({ task, onToggle, onDelete, onUpdate }) => {
+const TaskItemComponent: React.FC<TaskItemProps> = ({ task, onToggle, onDelete, onUpdate }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [editText, setEditText] = useState(task.text);
@@ -110,30 +110,30 @@ const TaskItem: React.FC<TaskItemProps> = ({ task, onToggle, onDelete, onUpdate 
                 onKeyDown={(e) => {
                   if (e.key === 'Escape') handleCancelEdit();
                 }}
-                className="w-full bg-slate-950 border border-orange-500/50 rounded-lg px-3 py-1 text-sm md:text-base font-semibold text-white focus:outline-none focus:ring-2 focus:ring-orange-500/20"
+                className="w-full bg-slate-950 border border-orange-500/50 rounded-lg px-3 py-1 text-sm md:text-base font-semibold text-white focus:outline-none focus:ring-2 focus:ring-orange-500/20 smooth-transition"
               />
               <div className="flex gap-1">
-                <button type="submit" className="p-1 text-emerald-400 hover:bg-emerald-400/10 rounded">
+                <button type="submit" className="p-1 text-emerald-400 hover:bg-emerald-400/10 rounded smooth-transition">
                   <Check size={16} />
                 </button>
-                <button type="button" onClick={handleCancelEdit} className="p-1 text-rose-400 hover:bg-rose-400/10 rounded">
+                <button type="button" onClick={handleCancelEdit} className="p-1 text-rose-400 hover:bg-rose-400/10 rounded smooth-transition">
                   <X size={16} />
                 </button>
               </div>
             </form>
           ) : (
-            <div className="cursor-pointer group/text relative" onClick={() => setIsExpanded(!isExpanded)}>
-              <p className={`text-sm md:text-base font-semibold leading-tight transition-all duration-700 ${task.completed ? 'text-slate-500 opacity-60 translate-x-1 italic' : 'text-slate-100'}`}>
+            <div className="cursor-pointer group/text relative smooth-transition" onClick={() => setIsExpanded(!isExpanded)}>
+              <p className={`text-sm md:text-base font-semibold leading-tight smooth-transition ${task.completed ? 'text-slate-500 opacity-60 translate-x-1 italic' : 'text-slate-100'}`}>
                 {task.text}
               </p>
-              
+
               {/* Animated Strikethrough Line with slight delay */}
-              <div 
-                className={`absolute top-1/2 left-0 h-[1.5px] bg-emerald-500/60 transition-all duration-500 ease-in-out origin-left pointer-events-none -translate-y-1/2 ${task.completed ? 'w-full scale-x-100 delay-150' : 'w-0 scale-x-0'}`}
+              <div
+                className={`absolute top-1/2 left-0 h-[1.5px] bg-emerald-500/60 smooth-transition origin-left pointer-events-none -translate-y-1/2 ${task.completed ? 'w-full scale-x-100 delay-150' : 'w-0 scale-x-0'}`}
               />
 
-              <div className="flex flex-wrap items-center gap-1.5 md:gap-2 mt-2 transition-opacity duration-700" style={{ opacity: task.completed ? 0.3 : 1 }}>
-                <span className={`text-[8px] md:text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded border transition-colors duration-500 ${getLevelColor(task.level)}`}>
+              <div className="flex flex-wrap items-center gap-1.5 md:gap-2 mt-2 smooth-transition" style={{ opacity: task.completed ? 0.3 : 1 }}>
+                <span className={`text-[8px] md:text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded border smooth-transition ${getLevelColor(task.level)}`}>
                   {task.level || 'General'}
                 </span>
                 {task.duration && (
@@ -219,4 +219,5 @@ const TaskItem: React.FC<TaskItemProps> = ({ task, onToggle, onDelete, onUpdate 
   );
 };
 
+const TaskItem = memo(TaskItemComponent);
 export default TaskItem;

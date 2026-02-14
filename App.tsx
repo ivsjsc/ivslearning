@@ -1,6 +1,6 @@
 
-import React, { useState, useEffect, useRef } from 'react';
-import { 
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
+import {
   LayoutDashboard, Search, Target, BarChart3, Grid2X2, Sparkles, Zap, MessageSquare,
   X, Flame, Plus, ShieldCheck, Terminal, BookOpen, RefreshCcw, ChevronUp, MonitorPlay,
   Users, LogOut, Facebook, Globe, ExternalLink, Filter, User as UserIcon, ChevronDown,
@@ -8,19 +8,26 @@ import {
   Code2, BrainCircuit, GraduationCap, Briefcase, Rocket, Globe2
 } from 'lucide-react';
 import { Task, Course, ViewTab, AivyMessage, TaskCategory, UserRole, IVSUser } from './types';
-import ProgressBar from './components/ProgressBar';
-import TaskItem from './components/TaskItem';
-import StatsDashboard from './components/StatsDashboard';
-import CourseCard from './components/CourseCard';
-import { generateRoadmap, chatWithAivy } from './services/geminiService';
 import { useLocalStorage } from './hooks/useLocalStorage';
-import { 
-  auth, db, googleProvider, facebookProvider, syncUserToFirestore 
+import {
+  auth, db, googleProvider, facebookProvider, syncUserToFirestore
 } from './services/firebase';
-import { 
-  signInWithPopup, onAuthStateChanged, signOut, linkWithPopup, unlink 
+import {
+  signInWithPopup, onAuthStateChanged, signOut, linkWithPopup, unlink
 } from 'firebase/auth';
 import { doc, updateDoc } from 'firebase/firestore';
+
+// Lazy loaded components
+const ProgressBar = lazy(() => import('./components/ProgressBar'));
+const TaskItem = lazy(() => import('./components/TaskItem'));
+const StatsDashboard = lazy(() => import('./components/StatsDashboard'));
+const CourseCard = lazy(() => import('./components/CourseCard'));
+const VirtualTaskList = lazy(() => import('./components/VirtualTaskList'));
+
+import { generateRoadmap, chatWithAivy } from './services/geminiService';
+import ErrorBoundary from './components/ErrorBoundary';
+import LoadingSpinner from './components/LoadingSpinner';
+import Skeleton from './components/Skeleton';
 
 const LEARNING_NODES = [
   {
@@ -227,18 +234,25 @@ const App: React.FC = () => {
     { id: 'settings', label: 'Profile', icon: UserIcon, public: false },
   ].filter(nav => nav.public || (currentUser && (currentUser.role === UserRole.ADMIN || !nav.role || nav.role === currentUser.role)));
 
-  if (loadingAuth) return <div className="min-h-screen bg-[#020617] flex items-center justify-center font-black italic text-orange-500 animate-pulse">IVS_CORE_LOADING...</div>;
+  if (loadingAuth) return (
+    <div className="min-h-screen bg-[#020617] flex flex-col items-center justify-center font-black italic text-orange-500">
+      <div className="text-2xl mb-6">IVS_CORE_LOADING...</div>
+      <LoadingSpinner size="lg" className="text-orange-500" />
+    </div>
+  );
 
   return (
-    <div className="min-h-screen bg-[#020617] text-slate-100 flex flex-col lg:flex-row font-sans pb-20 lg:pb-0">
+    <ErrorBoundary>
+      <div className="min-h-screen bg-[#020617] text-slate-100 flex flex-col lg:flex-row font-sans pb-20 lg:pb-0">
       <style>{`
         @keyframes completion-pop {
-          0% { transform: scale(0.6); opacity: 0; }
-          70% { transform: scale(1.2); opacity: 1; }
-          100% { transform: scale(1); opacity: 1; }
+          0% { transform: scale(0.6) translateZ(0); opacity: 0; }
+          70% { transform: scale(1.2) translateZ(0); opacity: 1; }
+          100% { transform: scale(1) translateZ(0); opacity: 1; }
         }
         .completion-pop-animation {
           animation: completion-pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+          will-change: transform;
         }
         .custom-scrollbar::-webkit-scrollbar { width: 4px; }
         .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
@@ -246,6 +260,19 @@ const App: React.FC = () => {
         .scrollbar-hide::-webkit-scrollbar { display: none; }
         .node-glow:hover {
           box-shadow: 0 0 30px rgba(76, 94, 247, 0.1);
+          transform: translateZ(0);
+          will-change: transform, box-shadow;
+        }
+        .hover-translate-y-transition {
+          transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+          will-change: transform;
+        }
+        .hover-translate-y-transition:hover {
+          transform: translateY(-8px) translateZ(0);
+        }
+        .smooth-transition {
+          transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+          will-change: auto;
         }
       `}</style>
       
@@ -368,10 +395,10 @@ const App: React.FC = () => {
                 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   {LEARNING_NODES.map((node) => (
-                    <div 
+                    <div
                       key={node.id}
                       onClick={() => setActiveTab('explore')}
-                      className={`group cursor-pointer bg-gradient-to-br ${node.color} border border-white/5 p-8 rounded-[2.5rem] transition-all hover:-translate-y-2 ${node.borderColor} node-glow`}
+                      className={`group cursor-pointer bg-gradient-to-br ${node.color} border border-white/5 p-8 rounded-[2.5rem] transition-all hover-translate-y-transition ${node.borderColor} node-glow`}
                     >
                       <div className={`${node.accent} mb-6 transition-transform group-hover:scale-110 duration-500`}>
                         {node.icon}
@@ -402,7 +429,14 @@ const App: React.FC = () => {
                     <button onClick={() => setIsAuthMenuOpen(true)} className="bg-white text-black px-6 py-3 rounded-xl font-black text-[10px] tracking-widest uppercase">Identity Link Required</button>
                   </div>}
                 </div>
-                <StatsDashboard tasks={tasks} />
+                <Suspense fallback={
+                  <div className="bg-slate-900/30 border border-slate-800 p-4 rounded-2xl shadow-xl h-[180px] flex flex-col items-center justify-center space-y-4">
+                    <LoadingSpinner size="md" className="text-slate-600" />
+                    <Skeleton variant="text" className="w-24 h-4" />
+                  </div>
+                }>
+                  <StatsDashboard tasks={tasks} />
+                </Suspense>
               </div>
             </div>
           )}
@@ -416,9 +450,57 @@ const App: React.FC = () => {
                 </div>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                <CourseCard course={{ id: 1, title: "IVS English Mastery: Communication", category: "Academy", level: "intermediate", rating: 4.9, students: 1200, price: "PREMIUM", icon: "🇬🇧" }} onEnroll={() => { if(!currentUser) setIsAuthMenuOpen(true); else setActiveTab('missions'); }} />
-                <CourseCard course={{ id: 2, title: "High-Octane React & Next.js", category: "Celestech", level: "advanced", rating: 5.0, students: 850, price: "FREE", icon: "⚛️" }} onEnroll={() => { if(!currentUser) setIsAuthMenuOpen(true); else setActiveTab('missions'); }} />
-                <CourseCard course={{ id: 3, title: "Strategic HR Management", category: "Consulting", level: "beginner", rating: 4.8, students: 500, price: "PREMIUM", icon: "👔" }} onEnroll={() => { if(!currentUser) setIsAuthMenuOpen(true); else setActiveTab('missions'); }} />
+                <Suspense fallback={
+                  <div className="bg-slate-900/30 border border-slate-800 rounded-2xl overflow-hidden h-80 flex flex-col">
+                    <div className="h-40 bg-gradient-to-br from-slate-800 to-slate-900 flex items-center justify-center">
+                      <LoadingSpinner size="md" className="text-slate-600" />
+                    </div>
+                    <div className="p-5 flex flex-col flex-1 space-y-3">
+                      <Skeleton variant="text" className="w-16 h-3 rounded" />
+                      <Skeleton variant="text" className="h-5 rounded w-3/4" />
+                      <div className="flex items-center gap-4 mt-auto pt-4">
+                        <Skeleton variant="text" className="w-12 h-3 rounded" />
+                        <Skeleton variant="rectangular" className="h-8 rounded-lg flex-1" />
+                      </div>
+                    </div>
+                  </div>
+                }>
+                  <CourseCard course={{ id: 1, title: "IVS English Mastery: Communication", category: "Academy", level: "intermediate", rating: 4.9, students: 1200, price: "PREMIUM", icon: "🇬🇧" }} onEnroll={() => { if(!currentUser) setIsAuthMenuOpen(true); else setActiveTab('missions'); }} />
+                </Suspense>
+                <Suspense fallback={
+                  <div className="bg-slate-900/30 border border-slate-800 rounded-2xl overflow-hidden h-80 flex flex-col">
+                    <div className="h-40 bg-gradient-to-br from-slate-800 to-slate-900 flex items-center justify-center">
+                      <LoadingSpinner size="md" className="text-slate-600" />
+                    </div>
+                    <div className="p-5 flex flex-col flex-1 space-y-3">
+                      <Skeleton variant="text" className="w-16 h-3 rounded" />
+                      <Skeleton variant="text" className="h-5 rounded w-3/4" />
+                      <div className="flex items-center gap-4 mt-auto pt-4">
+                        <Skeleton variant="text" className="w-12 h-3 rounded" />
+                        <Skeleton variant="rectangular" className="h-8 rounded-lg flex-1" />
+                      </div>
+                    </div>
+                  </div>
+                }>
+                  <CourseCard course={{ id: 2, title: "High-Octane React & Next.js", category: "Celestech", level: "advanced", rating: 5.0, students: 850, price: "FREE", icon: "⚛️" }} onEnroll={() => { if(!currentUser) setIsAuthMenuOpen(true); else setActiveTab('missions'); }} />
+                </Suspense>
+                <Suspense fallback={
+                  <div className="bg-slate-900/30 border border-slate-800 rounded-2xl overflow-hidden h-80 flex flex-col">
+                    <div className="h-40 bg-gradient-to-br from-slate-800 to-slate-900 flex items-center justify-center">
+                      <LoadingSpinner size="md" className="text-slate-600" />
+                    </div>
+                    <div className="p-5 flex flex-col flex-1 space-y-3">
+                      <Skeleton variant="text" className="w-16 h-3 rounded" />
+                      <Skeleton variant="text" className="h-5 rounded w-3/4" />
+                      <div className="flex items-center gap-4 mt-auto pt-4">
+                        <Skeleton variant="text" className="w-12 h-3 rounded" />
+                        <Skeleton variant="rectangular" className="h-8 rounded-lg flex-1" />
+                      </div>
+                    </div>
+                  </div>
+                }>
+                  <CourseCard course={{ id: 3, title: "Strategic HR Management", category: "Consulting", level: "beginner", rating: 4.8, students: 500, price: "PREMIUM", icon: "👔" }} onEnroll={() => { if(!currentUser) setIsAuthMenuOpen(true); else setActiveTab('missions'); }} />
+                </Suspense>
               </div>
             </div>
           )}
@@ -509,9 +591,50 @@ const App: React.FC = () => {
                         <BookOpen size={64} className="mx-auto mb-6 opacity-20" />
                         <p className="text-sm font-bold uppercase tracking-[0.3em]">No active protocols.</p>
                       </div>
+                    ) : tasks.length > 20 ? ( // Use virtualized list for more than 20 tasks
+                      <Suspense fallback={
+                        <div className="divide-y divide-white/5">
+                          {[...Array(5)].map((_, index) => (
+                            <div key={index} className="p-4 md:p-5 border-b border-slate-800/50 bg-slate-800/20">
+                              <div className="flex items-center gap-3">
+                                <Skeleton variant="circular" className="w-6 h-6" />
+                                <div className="flex-1 space-y-2">
+                                  <Skeleton variant="text" className="h-4 w-3/4 rounded" />
+                                  <div className="flex gap-2">
+                                    <Skeleton variant="text" className="h-3 w-16 rounded" />
+                                    <Skeleton variant="text" className="h-3 w-12 rounded" />
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      }>
+                        <VirtualTaskList 
+                          tasks={tasks} 
+                          onToggle={handleToggleTask} 
+                          onDelete={handleDeleteTask} 
+                          onUpdate={handleUpdateTask} 
+                        />
+                      </Suspense>
                     ) : (
                       tasks.map(task => (
-                        <TaskItem key={task.id} task={task} onToggle={handleToggleTask} onDelete={handleDeleteTask} onUpdate={handleUpdateTask} />
+                        <Suspense key={task.id} fallback={
+                          <div className="p-4 md:p-5 border-b border-slate-800/50 bg-slate-800/20">
+                            <div className="flex items-center gap-3">
+                              <Skeleton variant="circular" className="w-6 h-6" />
+                              <div className="flex-1 space-y-2">
+                                <Skeleton variant="text" className="h-4 w-3/4 rounded" />
+                                <div className="flex gap-2">
+                                  <Skeleton variant="text" className="h-3 w-16 rounded" />
+                                  <Skeleton variant="text" className="h-3 w-12 rounded" />
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        }>
+                          <TaskItem task={task} onToggle={handleToggleTask} onDelete={handleDeleteTask} onUpdate={handleUpdateTask} />
+                        </Suspense>
                       ))
                     )}
                   </div>
@@ -611,6 +734,7 @@ const App: React.FC = () => {
         </div>
       )}
     </div>
+      </ErrorBoundary>
   );
 };
 

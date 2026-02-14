@@ -1,5 +1,5 @@
 
-import React from 'react';
+import React, { memo } from 'react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import { Task } from '../types';
 
@@ -7,7 +7,7 @@ interface StatsDashboardProps {
   tasks: Task[];
 }
 
-const StatsDashboard: React.FC<StatsDashboardProps> = ({ tasks }) => {
+const StatsDashboardComponent: React.FC<StatsDashboardProps> = ({ tasks }) => {
   const completed = tasks.filter(t => t.completed).length;
   const pending = tasks.length - completed;
 
@@ -52,4 +52,5 @@ const StatsDashboard: React.FC<StatsDashboardProps> = ({ tasks }) => {
   );
 };
 
+const StatsDashboard = memo(StatsDashboardComponent);
 export default StatsDashboard;
