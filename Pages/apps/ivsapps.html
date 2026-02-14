@@ -3,20 +3,383 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>IVS Apps - IVS Learning Hub</title>
-    <link href="/css/vars.css" rel="stylesheet"/>
-    <link href="/css/tailwind.css" rel="stylesheet"/>
-    <link href="/css/home.css" rel="stylesheet"/>
-</head>
-<body class="home-page antialiased pt-20">
-    <header id="header-placeholder"></header>
+    <title>IVS Ecosystem - Micro-services & SSO Ready</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
 
-    <main class="pt-20 pb-10">
-        <div class="container mx-auto px-4 text-center py-20">
-            <h1 class="text-5xl font-bold text-ivs-orange mb-4">IVS Apps - Ứng Dụng Quản Lý</h1>
-            <p class="text-xl text-ivs-text-secondary mb-8">Trang này đang được phát triển. Vui lòng quay lại sau.</p>
-            <a href="/" class="inline-block bg-ivs-blue text-white px-8 py-3 rounded-full font-semibold hover:bg-blue-600 transition-colors">Quay về trang chủ</a>
+        .app-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .app-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        .sso-badge {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-12">
+
+    <!-- Header Section -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <h1 class="text-3xl font-bold text-slate-900 tracking-tight">IVS Ecosystem</h1>
+                    <div class="flex items-center mt-1">
+                        <span class="text-sm font-semibold text-blue-600 tracking-widest uppercase">Micro-services</span>
+                        <span class="mx-2 text-slate-300">•</span>
+                        <span class="text-sm font-semibold text-emerald-600 tracking-widest uppercase">SSO Ready</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="relative">
+                        <input type="text" placeholder="Tìm kiếm ứng dụng..." class="pl-10 pr-4 py-2 border border-slate-200 rounded-full bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500 w-64 text-sm">
+                        <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                    </div>
+                </div>
+            </div>
         </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-10">
+        
+        <!-- Category: AI & Công nghệ -->
+        <section class="mb-12">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="p-2 bg-blue-100 text-blue-600 rounded-lg">
+                    <i class="fa-solid fa-robot text-xl"></i>
+                </div>
+                <h2 class="text-xl font-bold text-slate-800">AI & Trợ lý Thông minh</h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                
+                <!-- Aivy Architect -->
+                <div class="app-card bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col">
+                    <div class="p-6 flex-1">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="w-12 h-12 bg-indigo-600 rounded-xl flex items-center justify-center text-white shadow-lg">
+                                <i class="fa-solid fa-compass-drafting text-xl"></i>
+                            </div>
+                            <span class="px-2 py-1 bg-blue-50 text-blue-700 text-[10px] font-bold rounded uppercase tracking-wider border border-blue-100">SSO Active</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-2">Aivy Architect</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed">Trợ lý AI chuyên nghiệp tích hợp kiến thức Kỹ sư & Kiến trúc sư. Hỗ trợ phân tích kết cấu, tối ưu không gian và phác họa ý tưởng 3D.</p>
+                    </div>
+                    <div class="px-6 py-4 bg-slate-50 border-t border-slate-100">
+                        <a href="https://aivy-architect.web.app/" target="_blank" class="text-blue-600 font-semibold text-sm flex items-center gap-2 hover:underline">
+                            Truy cập ứng dụng <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Auto-fill with AI -->
+                <div class="app-card bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col">
+                    <div class="p-6 flex-1">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="w-12 h-12 bg-slate-800 rounded-xl flex items-center justify-center text-white shadow-lg">
+                                <i class="fa-solid fa-file-invoice text-xl"></i>
+                            </div>
+                            <span class="px-2 py-1 bg-blue-50 text-blue-700 text-[10px] font-bold rounded uppercase tracking-wider border border-blue-100">SSO Active</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-2">Auto-fill with AI</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed">Tự động điền thông tin và tối ưu hóa CV từ file PDF/DOCX hiện có bằng trí tuệ nhân tạo.</p>
+                    </div>
+                    <div class="px-6 py-4 bg-slate-50 border-t border-slate-100">
+                        <a href="https://cv-w-aivy.web.app/" target="_blank" class="text-blue-600 font-semibold text-sm flex items-center gap-2 hover:underline">
+                            Truy cập ứng dụng <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Cocoa AI -->
+                <div class="app-card bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col">
+                    <div class="p-6 flex-1">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="w-12 h-12 bg-pink-500 rounded-xl flex items-center justify-center text-white shadow-lg">
+                                <i class="fa-solid fa-brain text-xl"></i>
+                            </div>
+                            <span class="px-2 py-1 bg-blue-50 text-blue-700 text-[10px] font-bold rounded uppercase tracking-wider border border-blue-100">SSO Active</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-2">Cocoa AI</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed">Ứng dụng hỗ trợ tâm lý học sử dụng AI để thấu hiểu và tư vấn cảm xúc người dùng.</p>
+                    </div>
+                    <div class="px-6 py-4 bg-slate-50 border-t border-slate-100">
+                        <a href="https://cocoa-ai.web.app/" target="_blank" class="text-blue-600 font-semibold text-sm flex items-center gap-2 hover:underline">
+                            Truy cập ứng dụng <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Category: Education -->
+        <section class="mb-12">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="p-2 bg-emerald-100 text-emerald-600 rounded-lg">
+                    <i class="fa-solid fa-graduation-cap text-xl"></i>
+                </div>
+                <h2 class="text-xl font-bold text-slate-800">Giáo dục & Đào tạo</h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                
+                <!-- Elearners -->
+                <div class="app-card bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col">
+                    <div class="p-6 flex-1">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="w-12 h-12 bg-blue-500 rounded-xl flex items-center justify-center text-white shadow-lg">
+                                <i class="fa-solid fa-book-open text-xl"></i>
+                            </div>
+                            <span class="px-2 py-1 bg-blue-50 text-blue-700 text-[10px] font-bold rounded uppercase tracking-wider border border-blue-100">SSO Active</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-2">Elearners K-12+</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed">Nền tảng học tiếng Anh toàn diện cho học sinh từ mầm non đến trung học và người đi làm.</p>
+                    </div>
+                    <div class="px-6 py-4 bg-slate-50 border-t border-slate-100">
+                        <a href="https://ilearners.web.app/" target="_blank" class="text-blue-600 font-semibold text-sm flex items-center gap-2 hover:underline">
+                            Truy cập ứng dụng <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- TAMI -->
+                <div class="app-card bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col border-l-4 border-l-orange-400">
+                    <div class="p-6 flex-1">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="w-12 h-12 bg-orange-500 rounded-xl flex items-center justify-center text-white shadow-lg">
+                                <i class="fa-solid fa-language text-xl"></i>
+                            </div>
+                            <span class="px-2 py-1 bg-blue-50 text-blue-700 text-[10px] font-bold rounded uppercase tracking-wider border border-blue-100">SSO Active</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-2">TAMI</h3>
+                        <p class="text-slate-600 text-sm italic mb-2">"Thấu ngôn ngữ - Hiểu văn hóa - Vững tương lai"</p>
+                        <p class="text-slate-600 text-sm leading-relaxed">Ứng dụng học tập kết hợp văn hóa và ngôn ngữ chuyên sâu.</p>
+                    </div>
+                    <div class="px-6 py-4 bg-slate-50 border-t border-slate-100">
+                        <a href="https://tami.web.app/" target="_blank" class="text-blue-600 font-semibold text-sm flex items-center gap-2 hover:underline">
+                            Truy cập ứng dụng <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Testing Placement -->
+                <div class="app-card bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col">
+                    <div class="p-6 flex-1">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="w-12 h-12 bg-emerald-600 rounded-xl flex items-center justify-center text-white shadow-lg">
+                                <i class="fa-solid fa-vial-circle-check text-xl"></i>
+                            </div>
+                            <span class="px-2 py-1 bg-blue-50 text-blue-700 text-[10px] font-bold rounded uppercase tracking-wider border border-blue-100">SSO Active</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-2">IVS Testing Placement</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed">Đánh giá trình độ tiếng Anh chuyên nghiệp, kết nối trực tiếp với lộ trình học tập tại ELearners.</p>
+                    </div>
+                    <div class="px-6 py-4 bg-slate-50 border-t border-slate-100">
+                        <a href="https://testingplacement.web.app/" target="_blank" class="text-blue-600 font-semibold text-sm flex items-center gap-2 hover:underline">
+                            Truy cập ứng dụng <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- AIVY Testing Placement -->
+                <div class="app-card bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col">
+                    <div class="p-6 flex-1">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="w-12 h-12 bg-indigo-500 rounded-xl flex items-center justify-center text-white shadow-lg">
+                                <i class="fa-solid fa-spell-check text-xl"></i>
+                            </div>
+                            <span class="px-2 py-1 bg-blue-50 text-blue-700 text-[10px] font-bold rounded uppercase tracking-wider border border-blue-100">SSO Active</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-2">AIVY English Testing</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed">Nền tảng kiểm tra và đánh giá trình độ tiếng Anh tích hợp trí tuệ nhân tạo Aivy.</p>
+                    </div>
+                    <div class="px-6 py-4 bg-slate-50 border-t border-slate-100">
+                        <a href="https://aivy-testing.web.app/" target="_blank" class="text-blue-600 font-semibold text-sm flex items-center gap-2 hover:underline">
+                            Truy cập ứng dụng <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- KinderLink -->
+                <div class="app-card bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col">
+                    <div class="p-6 flex-1">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="w-12 h-12 bg-yellow-400 rounded-xl flex items-center justify-center text-white shadow-lg">
+                                <i class="fa-solid fa-child-reaching text-xl"></i>
+                            </div>
+                            <span class="px-2 py-1 bg-blue-50 text-blue-700 text-[10px] font-bold rounded uppercase tracking-wider border border-blue-100">SSO Active</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-2">IVS KinderLink</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed">Hệ thống kết nối nhà trường và phụ huynh khối mầm non, quản lý sự phát triển của trẻ.</p>
+                    </div>
+                    <div class="px-6 py-4 bg-slate-50 border-t border-slate-100">
+                        <a href="https://ivskinderlink.web.app/" target="_blank" class="text-blue-600 font-semibold text-sm flex items-center gap-2 hover:underline">
+                            Truy cập ứng dụng <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Category: Lifestyle & Services -->
+        <section class="mb-12">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="p-2 bg-purple-100 text-purple-600 rounded-lg">
+                    <i class="fa-solid fa-house-laptop text-xl"></i>
+                </div>
+                <h2 class="text-xl font-bold text-slate-800">Dịch vụ & Tiện ích Đời sống</h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                
+                <!-- StaySmart -->
+                <div class="app-card bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col">
+                    <div class="p-6 flex-1">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="w-12 h-12 bg-purple-600 rounded-xl flex items-center justify-center text-white shadow-lg">
+                                <i class="fa-solid fa-building-user text-xl"></i>
+                            </div>
+                            <span class="px-2 py-1 bg-blue-50 text-blue-700 text-[10px] font-bold rounded uppercase tracking-wider border border-blue-100">SSO Active</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-2">StaySmart (Nhà trọ IVS)</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed">Nền tảng quản lý và tìm kiếm phòng trọ thông minh, tối ưu trải nghiệm cho người thuê và chủ nhà.</p>
+                    </div>
+                    <div class="px-6 py-4 bg-slate-50 border-t border-slate-100">
+                        <a href="https://homestayeasy.web.app/" target="_blank" class="text-blue-600 font-semibold text-sm flex items-center gap-2 hover:underline">
+                            Truy cập ứng dụng <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Ledger2gether -->
+                <div class="app-card bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col">
+                    <div class="p-6 flex-1">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="w-12 h-12 bg-cyan-600 rounded-xl flex items-center justify-center text-white shadow-lg">
+                                <i class="fa-solid fa-wallet text-xl"></i>
+                            </div>
+                            <span class="px-2 py-1 bg-blue-50 text-blue-700 text-[10px] font-bold rounded uppercase tracking-wider border border-blue-100">SSO Active</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-2">Ledger2gether (Sổ chung)</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed">Ứng dụng quản lý chi tiêu nhóm, minh bạch tài chính cho gia đình hoặc bạn bè chung phòng.</p>
+                    </div>
+                    <div class="px-6 py-4 bg-slate-50 border-t border-slate-100">
+                        <a href="https://ledger2gether.web.app/" target="_blank" class="text-blue-600 font-semibold text-sm flex items-center gap-2 hover:underline">
+                            Truy cập ứng dụng <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Vethoi -->
+                <div class="app-card bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col">
+                    <div class="p-6 flex-1">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="w-12 h-12 bg-rose-500 rounded-xl flex items-center justify-center text-white shadow-lg">
+                                <i class="fa-solid fa-car text-xl"></i>
+                            </div>
+                            <span class="px-2 py-1 bg-blue-50 text-blue-700 text-[10px] font-bold rounded uppercase tracking-wider border border-blue-100">SSO Active</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-2">Vethoi</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed">Ứng dụng demo đặt xe trực tuyến, tối ưu hóa quá trình di chuyển cho người dùng.</p>
+                    </div>
+                    <div class="px-6 py-4 bg-slate-50 border-t border-slate-100">
+                        <a href="https://vethoi.web.app/" target="_blank" class="text-blue-600 font-semibold text-sm flex items-center gap-2 hover:underline">
+                            Truy cập ứng dụng <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Luv Yoga -->
+                <div class="app-card bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col">
+                    <div class="p-6 flex-1">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="w-12 h-12 bg-teal-500 rounded-xl flex items-center justify-center text-white shadow-lg">
+                                <i class="fa-solid fa-spa text-xl"></i>
+                            </div>
+                            <span class="px-2 py-1 bg-blue-50 text-blue-700 text-[10px] font-bold rounded uppercase tracking-wider border border-blue-100">SSO Active</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-2">Luv Yoga</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed">Hệ thống quản lý trung tâm Yoga, đặt lịch tập và theo dõi tiến trình luyện tập của học viên.</p>
+                    </div>
+                    <div class="px-6 py-4 bg-slate-50 border-t border-slate-100">
+                        <a href="https://luv-yoga.web.app/" target="_blank" class="text-blue-600 font-semibold text-sm flex items-center gap-2 hover:underline">
+                            Truy cập ứng dụng <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Category: Health & Specialized -->
+        <section class="mb-12">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="p-2 bg-rose-100 text-rose-600 rounded-lg">
+                    <i class="fa-solid fa-heart-pulse text-xl"></i>
+                </div>
+                <h2 class="text-xl font-bold text-slate-800">Sức khỏe & Chuyên dụng</h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                
+                <!-- Moonflow -->
+                <div class="app-card bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col">
+                    <div class="p-6 flex-1">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="w-12 h-12 bg-violet-400 rounded-xl flex items-center justify-center text-white shadow-lg">
+                                <i class="fa-solid fa-moon text-xl"></i>
+                            </div>
+                            <span class="px-2 py-1 bg-blue-50 text-blue-700 text-[10px] font-bold rounded uppercase tracking-wider border border-blue-100">SSO Active</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-2">MoonFlow</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed">Trình theo dõi chu kỳ kinh nguyệt và sức khỏe phụ nữ thông minh, bảo mật và tinh tế.</p>
+                    </div>
+                    <div class="px-6 py-4 bg-slate-50 border-t border-slate-100">
+                        <a href="https://moonflow.web.app/" target="_blank" class="text-blue-600 font-semibold text-sm flex items-center gap-2 hover:underline">
+                            Truy cập ứng dụng <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- NurseFlow -->
+                <div class="app-card bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col">
+                    <div class="p-6 flex-1">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="w-12 h-12 bg-red-400 rounded-xl flex items-center justify-center text-white shadow-lg">
+                                <i class="fa-solid fa-user-nurse text-xl"></i>
+                            </div>
+                            <span class="px-2 py-1 bg-blue-50 text-blue-700 text-[10px] font-bold rounded uppercase tracking-wider border border-blue-100">SSO Active</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-2">NurseFlow</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed">Công cụ hỗ trợ quản lý công việc và học tập dành riêng cho sinh viên ngành điều dưỡng.</p>
+                    </div>
+                    <div class="px-6 py-4 bg-slate-50 border-t border-slate-100">
+                        <a href="https://nursefl0w.web.app/" target="_blank" class="text-blue-600 font-semibold text-sm flex items-center gap-2 hover:underline">
+                            Truy cập ứng dụng <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
     </main>
-<script defer src="/js/component-loader.js"></script></body>
+
+    <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 border-t border-slate-200 text-center">
+        <p class="text-slate-500 text-sm">© 2024 IVS Ecosystem. All apps are SSO ready and part of the Micro-services architecture.</p>
+    </footer>
+
+</body>
 </html>
