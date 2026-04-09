@@ -11,6 +11,7 @@ type AuthMenuProps = {
   authDisplayName: string;
   authError: string;
   authInfo: string;
+  emailVerified?: boolean;
   onClose: () => void;
   onToggleOpen: () => void;
   onModeChange: (mode: 'login' | 'register') => void;
@@ -28,7 +29,7 @@ type AuthMenuProps = {
 
 const AuthMenu: React.FC<AuthMenuProps> = (props) => {
   const {
-    currentUser, isOpen, authMode, authEmail, authPassword, authDisplayName, authError, authInfo,
+    currentUser, isOpen, authMode, authEmail, authPassword, authDisplayName, authError, authInfo, emailVerified,
     onModeChange, onEmailChange, onPasswordChange, onDisplayNameChange, onSubmit, onPasswordReset,
     onResendVerification, onGoogle, onFacebook, onProfile, onLogout
   } = props;
@@ -63,7 +64,7 @@ const AuthMenu: React.FC<AuthMenuProps> = (props) => {
               <button onClick={onProfile} className="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800 text-sm font-bold transition-all text-slate-300">
                 <UserIcon size={18} /> Profile & Settings
               </button>
-              {props.currentUser && !props.currentUser.emailVerified && (
+              {props.currentUser && !emailVerified && (
                 <button onClick={onResendVerification} className="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-amber-500/10 text-amber-300 text-sm font-bold transition-all">
                   <Bell size={18} /> Resend verification email
                 </button>

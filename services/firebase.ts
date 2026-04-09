@@ -8,7 +8,9 @@ import {
   signInWithPopup,
   linkWithPopup,
   unlink,
-  User
+  User,
+  setPersistence,
+  browserLocalPersistence
 } from 'firebase/auth';
 import { 
   getFirestore, 
@@ -16,8 +18,10 @@ import {
   getDoc, 
   setDoc, 
   updateDoc,
-  serverTimestamp 
+  serverTimestamp,
+  arrayUnion
 } from 'firebase/firestore';
+import { getStorage } from 'firebase/storage';
 import { UserRole } from '../types';
 
 // Your web app's Firebase configuration
@@ -39,6 +43,10 @@ export { analytics };
 
 export const auth = getAuth(app);
 export const db = getFirestore(app);
+export const storage = getStorage(app);
+
+// Set auth persistence for SSO between apps
+setPersistence(auth, browserLocalPersistence).catch(console.error);
 
 export const googleProvider = new GoogleAuthProvider();
 export const facebookProvider = new FacebookAuthProvider();
@@ -74,6 +82,7 @@ export const syncUserToFirestore = async (
       preferences: { theme: 'dark', notifications: true },
       enrolledCourses: [],
       linkedProviders: providerIds,
+      appAccess: ['ivslearningtop'], // Track app access for SSO
       ...additionalData
     };
     await setDoc(userRef, userData);
@@ -85,7 +94,10 @@ export const syncUserToFirestore = async (
       .filter(Boolean);
     const updates = {
       lastLogin: serverTimestamp(),
-      linkedProviders: providerIds
+      linkedProviders: providerIds,
+      photoURL: user.photoURL || userSnap.data().photoURL,
+      displayName: user.displayName || userSnap.data().displayName,
+      appAccess: arrayUnion('ivslearningtop') // Add app to access list
     };
     await updateDoc(userRef, updates);
     return { ...userSnap.data(), ...updates };

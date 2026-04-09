@@ -10,7 +10,7 @@ import {
 import { Task, Course, ViewTab, AivyMessage, TaskCategory, UserRole, IVSUser } from './types';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import {
-  auth, db, googleProvider, facebookProvider, syncUserToFirestore, signInWithGoogle
+  auth, db, storage, googleProvider, facebookProvider, syncUserToFirestore, signInWithGoogle
 } from './services/firebase';
 import {
   signInWithPopup, onAuthStateChanged, signOut, linkWithPopup, unlink, linkWithCredential,
@@ -18,6 +18,7 @@ import {
   sendPasswordResetEmail, sendEmailVerification, EmailAuthProvider
 } from 'firebase/auth';
 import { doc, updateDoc } from 'firebase/firestore';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 
 // Lazy loaded components
 const ProgressBar = lazy(() => import('./components/ProgressBar'));
@@ -103,6 +104,14 @@ const IVS_ECOSYSTEM = [
     icon: "🎓",
     tagline: "App học tiếng Anh Elearners K-12+",
     desc: "Nền tảng học tiếng Anh toàn diện cho học sinh từ mầm non đến trung học và người đi làm.",
+    category: "Learning"
+  },
+  {
+    name: "IVS English Mastery: Communication",
+    url: "https://ilearners.web.app/",
+    icon: "💬",
+    tagline: "Luyện giao tiếp tiếng Anh chuyên sâu",
+    desc: "Ứng dụng luyện giao tiếp tiếng Anh với các bài tập thực tế, hội thoại và tình huống giao tiếp đa dạng.",
     category: "Learning"
   },
   // Educational Center Apps
@@ -240,6 +249,7 @@ const App: React.FC = () => {
   const [isLinkEmailModalOpen, setIsLinkEmailModalOpen] = useState(false);
   const [linkEmail, setLinkEmail] = useState("");
   const [linkPassword, setLinkPassword] = useState("");
+  const [uploadingImage, setUploadingImage] = useState(false);
   
   const chatEndRef = useRef<HTMLDivElement>(null);
   const authMenuRef = useRef<HTMLDivElement>(null);
@@ -348,13 +358,25 @@ const App: React.FC = () => {
       // Link new email/password
       const credential = EmailAuthProvider.credential(linkEmail, linkPassword);
       await linkWithCredential(auth.currentUser, credential);
-      await sendEmailVerification(auth.currentUser);
+      
+      // Check if email is already verified
+      if (!auth.currentUser?.emailVerified) {
+        try {
+          await sendEmailVerification(auth.currentUser);
+          alert("Email đã liên kết thành công!\n\nVui lòng kiểm tra email xác minh ở:\n- Hộp thư chính (Inbox)\n- Thư rác (Spam/Junk)\n- Thư quảng cáo (Promotions)");
+        } catch (verifyError: any) {
+          console.error('Email verification error:', verifyError);
+          alert("Email đã liên kết thành công! (Không thể gửi email xác minh, có thể email đã được xác minh)");
+        }
+      } else {
+        alert("Email đã liên kết thành công!");
+      }
+      
       const userData = await syncUserToFirestore(auth.currentUser);
       setCurrentUser(userData as IVSUser);
       setIsLinkEmailModalOpen(false);
       setLinkEmail("");
       setLinkPassword("");
-      alert("Email đã liên kết thành công! Vui lòng kiểm tra email để xác minh.");
     } catch (error: any) {
       if (error.code === 'auth/provider-already-linked') {
         alert("Email này đã được liên kết với tài khoản khác. Vui lòng sử dụng email khác.");
@@ -365,6 +387,7 @@ const App: React.FC = () => {
       }
     }
   };
+
 
   const handleUnlinkAccount = async (providerId: string) => {
     if (!auth.currentUser || (currentUser?.linkedProviders.length || 0) <= 1) {
@@ -473,9 +496,72 @@ const App: React.FC = () => {
     }
     try {
       await sendEmailVerification(user);
-      setAuthInfo("Đã gửi lại email xác thực.");
+      setAuthInfo("Đã gửi lại email xác thực. Vui lòng kiểm tra: Inbox, Thư rác (Spam), Thư quảng cáo.");
+      
+      // Reload user to check if email is now verified
+      await user.reload();
+      if (user.emailVerified) {
+        const userData = await syncUserToFirestore(user);
+        setCurrentUser(userData as IVSUser);
+      }
     } catch (error: any) {
       setAuthError(error?.message || "Không thể gửi lại email xác thực.");
+    }
+  };
+
+  const handleReloadAuth = async () => {
+    if (!auth.currentUser) return;
+    try {
+      await auth.currentUser.reload();
+      const userData = await syncUserToFirestore(auth.currentUser);
+      setCurrentUser(userData as IVSUser);
+      alert("Đã reload trạng thái xác thực!");
+    } catch (error: any) {
+      alert("Không thể reload: " + error.message);
+    }
+  };
+
+  const handleProfileImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !auth.currentUser) return;
+
+    // Validate file type and size
+    if (!file.type.startsWith('image/')) {
+      alert('Vui lòng chọn file ảnh');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) { // 5MB limit
+      alert('Kích thước file không được vượt quá 5MB');
+      return;
+    }
+
+    setUploadingImage(true);
+    try {
+      // Create a reference to the file in Firebase Storage
+      const storageRef = ref(storage, `avatars/${auth.currentUser.uid}/${Date.now()}_${file.name}`);
+      
+      // Upload the file
+      await uploadBytes(storageRef, file);
+      
+      // Get the download URL
+      const downloadURL = await getDownloadURL(storageRef);
+      
+      // Update Firebase Auth profile
+      await updateProfile(auth.currentUser, { photoURL: downloadURL });
+      
+      // Update Firestore user data
+      const userRef = doc(db, 'users', auth.currentUser.uid);
+      await updateDoc(userRef, { photoURL: downloadURL });
+      
+      // Update local state
+      setCurrentUser(prev => prev ? { ...prev, photoURL: downloadURL } : null);
+      
+      alert('Đã cập nhật ảnh profile thành công!');
+    } catch (error: any) {
+      console.error('Image upload error:', error);
+      alert('Không thể upload ảnh: ' + error.message);
+    } finally {
+      setUploadingImage(false);
     }
   };
 
@@ -638,6 +724,7 @@ const App: React.FC = () => {
               authDisplayName={authDisplayName}
               authError={authError}
               authInfo={authInfo}
+              emailVerified={auth.currentUser?.emailVerified}
               onClose={() => setIsAuthMenuOpen(false)}
               onToggleOpen={() => setIsAuthMenuOpen(!isAuthMenuOpen)}
               onModeChange={setAuthMode}
@@ -892,17 +979,33 @@ const App: React.FC = () => {
                 <div className="relative h-32 bg-gradient-to-r from-orange-600/20 to-blue-600/20 -mx-8 -mt-8 mb-16 border-b border-white/5 flex items-end px-8 pb-4">
                   <div className="flex items-end gap-6 translate-y-10">
                     <div className="relative group">
-                      <OptimizedImage 
-                        src={currentUser.photoURL || '/images/team/default-avatar.png'} 
-                        alt="User avatar" 
-                        className="w-24 h-24 rounded-[2rem] border-4 border-slate-950 bg-slate-900 object-cover shadow-2xl" 
-                        width={96}
-                        height={96}
-                        priority
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleProfileImageUpload}
+                        className="hidden"
+                        id="profile-image-upload"
                       />
-                      <div className="absolute inset-0 flex items-center justify-center bg-black/40 rounded-[2rem] opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
-                        <Camera size={24} className="text-white" />
-                      </div>
+                      <label 
+                        htmlFor="profile-image-upload"
+                        className="relative group cursor-pointer"
+                      >
+                        <OptimizedImage 
+                          src={currentUser.photoURL || '/images/team/default-avatar.png'} 
+                          alt="User avatar" 
+                          className="w-24 h-24 rounded-[2rem] border-4 border-slate-950 bg-slate-900 object-cover shadow-2xl" 
+                          width={96}
+                          height={96}
+                          priority
+                        />
+                        <div className={`absolute inset-0 flex items-center justify-center bg-black/40 rounded-[2rem] opacity-0 group-hover:opacity-100 transition-opacity`}>
+                          {uploadingImage ? (
+                            <RefreshCcw size={24} className="text-white animate-spin" />
+                          ) : (
+                            <Camera size={24} className="text-white" />
+                          )}
+                        </div>
+                      </label>
                     </div>
                     <div className="pb-2">
                       <h2 className="text-2xl font-black italic uppercase tracking-tighter text-white">{currentUser.displayName}</h2>
@@ -913,6 +1016,22 @@ const App: React.FC = () => {
                         <span className={`text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-lg ${auth.currentUser?.emailVerified ? 'bg-emerald-500/15 text-emerald-400' : 'bg-amber-500/15 text-amber-300'}`}>
                           {auth.currentUser?.emailVerified ? 'Email verified' : 'Email not verified'}
                         </span>
+                        {!auth.currentUser?.emailVerified && (
+                          <>
+                            <button 
+                              onClick={handleResendVerification}
+                              className="text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-lg bg-blue-500/15 text-blue-400 hover:bg-blue-500/25 transition-colors"
+                            >
+                              Gửi lại
+                            </button>
+                            <button 
+                              onClick={handleReloadAuth}
+                              className="text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-lg bg-purple-500/15 text-purple-400 hover:bg-purple-500/25 transition-colors"
+                            >
+                              Reload
+                            </button>
+                          </>
+                        )}
                       </div>
                     </div>
                   </div>
