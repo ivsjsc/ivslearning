@@ -909,13 +909,16 @@ const App: React.FC = () => {
                               </div>
                               <span className="font-semibold text-white">Google</span>
                             </div>
-                            {currentUser.linkedProviders?.includes('google.com') ? (
-                              <button 
-                                onClick={() => handleUnlinkAccount('google.com')}
-                                className="text-xs font-bold text-red-400 hover:text-red-300 uppercase tracking-wider"
-                              >
-                                Hủy liên kết
-                              </button>
+                            {currentUser.linkedProviders?.includes('google.com') || auth.currentUser?.providerData.some(p => p.providerId === 'google.com') ? (
+                              <div className="flex items-center gap-2">
+                                <span className="text-xs font-bold text-emerald-400 uppercase tracking-wider">Đã liên kết</span>
+                                <button 
+                                  onClick={() => handleUnlinkAccount('google.com')}
+                                  className="text-xs font-bold text-red-400 hover:text-red-300 uppercase tracking-wider"
+                                >
+                                  Hủy
+                                </button>
+                              </div>
                             ) : (
                               <button 
                                 onClick={() => handleLinkAccount('google')}
@@ -936,13 +939,16 @@ const App: React.FC = () => {
                               </div>
                               <span className="font-semibold text-white">Facebook</span>
                             </div>
-                            {currentUser.linkedProviders?.includes('facebook.com') ? (
-                              <button 
-                                onClick={() => handleUnlinkAccount('facebook.com')}
-                                className="text-xs font-bold text-red-400 hover:text-red-300 uppercase tracking-wider"
-                              >
-                                Hủy liên kết
-                              </button>
+                            {currentUser.linkedProviders?.includes('facebook.com') || auth.currentUser?.providerData.some(p => p.providerId === 'facebook.com') ? (
+                              <div className="flex items-center gap-2">
+                                <span className="text-xs font-bold text-emerald-400 uppercase tracking-wider">Đã liên kết</span>
+                                <button 
+                                  onClick={() => handleUnlinkAccount('facebook.com')}
+                                  className="text-xs font-bold text-red-400 hover:text-red-300 uppercase tracking-wider"
+                                >
+                                  Hủy
+                                </button>
+                              </div>
                             ) : (
                               <button 
                                 onClick={() => handleLinkAccount('facebook')}
@@ -1050,10 +1056,10 @@ const App: React.FC = () => {
                 </div>
               </div>
               
-              {ecoFilter === "Education Center" && (
-                <div className="glass-card p-8 rounded-[2.5rem] border border-blue-500/30">
+              {(ecoFilter === "All" || ecoFilter === "Education Center") && (
+                <div className="glass-card p-8 rounded-[2.5rem] border border-blue-500/30 bg-gradient-to-br from-blue-500/[0.1] to-purple-500/[0.1]">
                   <div className="flex items-center gap-4 mb-4">
-                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center">
+                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center animate-pulse-slow">
                       <span className="text-2xl">🏫</span>
                     </div>
                     <div>
@@ -1067,27 +1073,67 @@ const App: React.FC = () => {
                 </div>
               )}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {IVS_ECOSYSTEM.filter(app => ecoFilter === "All" || app.category === ecoFilter).map((app, i) => (
-                  <a key={i} href={app.url} target="_blank" rel="noopener noreferrer" className={`bg-slate-900/50 border ${app.category === 'Education Center' ? 'border-blue-500/30' : 'border-slate-800'} p-8 rounded-[2.5rem] hover:${app.category === 'Education Center' ? 'border-blue-500' : 'border-orange-500'} transition-all group relative overflow-hidden ${app.category === 'Education Center' ? 'col-span-1 sm:col-span-2 lg:col-span-1' : ''}`}>
-                    <div className="absolute top-0 right-0 p-4 opacity-0 group-hover:opacity-100 transition-opacity"><ExternalLink size={16} className={app.category === 'Education Center' ? 'text-blue-500' : 'text-orange-500'} /></div>
-                    <div className="text-4xl group-hover:scale-110 transition-transform duration-500">{app.icon}</div>
-                    <h4 className={`text-lg font-black group-hover:${app.category === 'Education Center' ? 'text-blue-400' : 'text-orange-500'} transition-colors uppercase tracking-tight`}>{app.name}</h4>
-                    {app.tagline && (
-                      <p className="text-[11px] text-slate-400 mt-2 font-semibold">{app.tagline}</p>
-                    )}
-                    <p className="text-[11px] text-slate-500 mt-3 leading-relaxed font-medium line-clamp-2">{app.desc}</p>
-                    {app.features && (
-                      <div className="mt-4 space-y-2">
-                        {app.features.map((feature, idx) => (
-                          <div key={idx} className="flex items-center gap-2 text-[10px] text-slate-400">
-                            <div className="w-1.5 h-1.5 rounded-full bg-blue-400"></div>
-                            {feature}
+                {ecoFilter === "All" ? (
+                  <>
+                    {/* Show Education Center apps first */}
+                    {IVS_ECOSYSTEM.filter(app => app.category === 'Education Center').map((app, i) => (
+                      <a key={`edu-${i}`} href={app.url} target="_blank" rel="noopener noreferrer" className="bg-gradient-to-br from-blue-500/[0.1] to-purple-500/[0.1] border-2 border-blue-500/50 p-8 rounded-[2.5rem] hover:border-blue-500 transition-all group relative overflow-hidden col-span-1 sm:col-span-2 lg:col-span-1">
+                        <div className="absolute top-0 right-0 p-4 opacity-0 group-hover:opacity-100 transition-opacity"><ExternalLink size={16} className="text-blue-500" /></div>
+                        <div className="text-4xl group-hover:scale-110 transition-transform duration-500">{app.icon}</div>
+                        <h4 className="text-lg font-black group-hover:text-blue-400 transition-colors uppercase tracking-tight">{app.name}</h4>
+                        {app.tagline && (
+                          <p className="text-[11px] text-blue-400 mt-2 font-semibold">{app.tagline}</p>
+                        )}
+                        <p className="text-[11px] text-slate-500 mt-3 leading-relaxed font-medium line-clamp-2">{app.desc}</p>
+                        {app.features && (
+                          <div className="mt-4 space-y-2">
+                            {app.features.map((feature, idx) => (
+                              <div key={idx} className="flex items-center gap-2 text-[10px] text-slate-400">
+                                <div className="w-1.5 h-1.5 rounded-full bg-blue-400"></div>
+                                {feature}
+                              </div>
+                            ))}
                           </div>
-                        ))}
-                      </div>
-                    )}
-                  </a>
-                ))}
+                        )}
+                      </a>
+                    ))}
+                    {/* Show other apps */}
+                    {IVS_ECOSYSTEM.filter(app => app.category !== 'Education Center').map((app, i) => (
+                      <a key={`other-${i}`} href={app.url} target="_blank" rel="noopener noreferrer" className="bg-slate-900/50 border border-slate-800 p-8 rounded-[2.5rem] hover:border-orange-500 transition-all group relative overflow-hidden">
+                        <div className="absolute top-0 right-0 p-4 opacity-0 group-hover:opacity-100 transition-opacity"><ExternalLink size={16} className="text-orange-500" /></div>
+                        <div className="text-4xl group-hover:scale-110 transition-transform duration-500">{app.icon}</div>
+                        <h4 className="text-lg font-black group-hover:text-orange-500 transition-colors uppercase tracking-tight">{app.name}</h4>
+                        {app.tagline && (
+                          <p className="text-[11px] text-slate-400 mt-2 font-semibold">{app.tagline}</p>
+                        )}
+                        <p className="text-[11px] text-slate-500 mt-3 leading-relaxed font-medium line-clamp-2">{app.desc}</p>
+                      </a>
+                    ))}
+                  </>
+                ) : (
+                  // Filtered view
+                  IVS_ECOSYSTEM.filter(app => ecoFilter === "All" || app.category === ecoFilter).map((app, i) => (
+                    <a key={i} href={app.url} target="_blank" rel="noopener noreferrer" className={`bg-slate-900/50 border ${app.category === 'Education Center' ? 'border-blue-500/30' : 'border-slate-800'} p-8 rounded-[2.5rem] hover:${app.category === 'Education Center' ? 'border-blue-500' : 'border-orange-500'} transition-all group relative overflow-hidden ${app.category === 'Education Center' ? 'col-span-1 sm:col-span-2 lg:col-span-1' : ''}`}>
+                      <div className="absolute top-0 right-0 p-4 opacity-0 group-hover:opacity-100 transition-opacity"><ExternalLink size={16} className={app.category === 'Education Center' ? 'text-blue-500' : 'text-orange-500'} /></div>
+                      <div className="text-4xl group-hover:scale-110 transition-transform duration-500">{app.icon}</div>
+                      <h4 className={`text-lg font-black group-hover:${app.category === 'Education Center' ? 'text-blue-400' : 'text-orange-500'} transition-colors uppercase tracking-tight`}>{app.name}</h4>
+                      {app.tagline && (
+                        <p className="text-[11px] text-slate-400 mt-2 font-semibold">{app.tagline}</p>
+                      )}
+                      <p className="text-[11px] text-slate-500 mt-3 leading-relaxed font-medium line-clamp-2">{app.desc}</p>
+                      {app.features && (
+                        <div className="mt-4 space-y-2">
+                          {app.features.map((feature, idx) => (
+                            <div key={idx} className="flex items-center gap-2 text-[10px] text-slate-400">
+                              <div className="w-1.5 h-1.5 rounded-full bg-blue-400"></div>
+                              {feature}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </a>
+                  ))
+                )}
               </div>
             </div>
           )}
