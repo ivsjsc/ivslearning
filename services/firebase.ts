@@ -44,6 +44,7 @@ export const googleProvider = new GoogleAuthProvider();
 export const facebookProvider = new FacebookAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
 facebookProvider.setCustomParameters({ display: 'popup' });
+facebookProvider.addScope('email');
 
 export const signInWithGoogle = async () => {
   return signInWithPopup(auth, googleProvider);

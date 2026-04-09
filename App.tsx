@@ -231,9 +231,20 @@ const App: React.FC = () => {
         setIsAuthMenuOpen(false);
       }
     } catch (error: any) {
-      const errorMsg = error.code === 'auth/popup-closed-by-user' 
-        ? 'Neural Link bị đóng' 
-        : 'Neural Link failed: ' + error.message;
+      let errorMsg = 'Neural Link failed';
+      
+      if (error.code === 'auth/popup-closed-by-user') {
+        errorMsg = 'Neural Link was cancelled';
+      } else if (error.code === 'auth/unauthorized-domain') {
+        errorMsg = 'Domain not authorized. Please contact admin.';
+      } else if (error.code === 'auth/popup-blocked') {
+        errorMsg = 'Popup blocked. Please allow popups and try again.';
+      } else if (error.message.includes('Missing or insufficient permissions')) {
+        errorMsg = 'Permission denied. Please check your account settings.';
+      } else {
+        errorMsg = 'Neural Link failed: ' + error.message;
+      }
+      
       console.error('Social login error:', error);
       alert(errorMsg);
     }
