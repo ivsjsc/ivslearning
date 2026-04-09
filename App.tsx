@@ -252,30 +252,31 @@ const App: React.FC = () => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       try {
         if (user) {
-          const userData = await syncUserToFirestore(user);
-          setCurrentUser(userData as IVSUser);
+          try {
+            const userData = await syncUserToFirestore(user);
+            setCurrentUser(userData as IVSUser);
+          } catch (syncError: any) {
+            console.error('Sync error, but login succeeded:', syncError);
+            // Set basic user data even if sync fails
+            setCurrentUser({
+              uid: user.uid,
+              email: user.email || '',
+              displayName: user.displayName || 'IVS Member',
+              photoURL: user.photoURL || '',
+              role: UserRole.LEARNER,
+              isApproved: true,
+              createdAt: new Date(),
+              preferences: { theme: 'dark', notifications: true },
+              enrolledCourses: [],
+              linkedProviders: user.providerData.map(p => p.providerId)
+            } as IVSUser);
+          }
         } else {
           setCurrentUser(null);
         }
       } catch (error) {
         console.error('Auth state change error:', error);
-        // Set basic user data even if sync fails
-        if (user) {
-          setCurrentUser({
-            uid: user.uid,
-            email: user.email || '',
-            displayName: user.displayName || 'IVS Member',
-            photoURL: user.photoURL || '',
-            role: UserRole.LEARNER,
-            isApproved: true,
-            createdAt: new Date(),
-            preferences: { theme: 'dark', notifications: true },
-            enrolledCourses: [],
-            linkedProviders: []
-          } as IVSUser);
-        } else {
-          setCurrentUser(null);
-        }
+        setCurrentUser(null);
       }
       setLoadingAuth(false);
     });
@@ -335,6 +336,16 @@ const App: React.FC = () => {
       return;
     }
     try {
+      // Check if user already has email from Google
+      const hasGoogleEmail = auth.currentUser?.providerData.some(p => p.providerId === 'google.com' && p.email === linkEmail);
+      
+      if (hasGoogleEmail) {
+        // User has email from Google, need to add password instead
+        alert("Email này đã được liên kết từ Google. Vui lòng sử dụng tính năng đặt lại mật khẩu trong phần cài đặt.");
+        return;
+      }
+      
+      // Link new email/password
       const credential = EmailAuthProvider.credential(linkEmail, linkPassword);
       await linkWithCredential(auth.currentUser, credential);
       await sendEmailVerification(auth.currentUser);
@@ -345,7 +356,13 @@ const App: React.FC = () => {
       setLinkPassword("");
       alert("Email đã liên kết thành công! Vui lòng kiểm tra email để xác minh.");
     } catch (error: any) {
-      alert("Liên kết email thất bại: " + error.message);
+      if (error.code === 'auth/provider-already-linked') {
+        alert("Email này đã được liên kết với tài khoản khác. Vui lòng sử dụng email khác.");
+      } else if (error.code === 'auth/email-already-in-use') {
+        alert("Email này đã được sử dụng bởi tài khoản khác.");
+      } else {
+        alert("Liên kết email thất bại: " + error.message);
+      }
     }
   };
 
@@ -648,6 +665,17 @@ const App: React.FC = () => {
                   </button>
                   <h3 className="text-2xl font-black uppercase tracking-tight text-white mb-2">Liên kết Email</h3>
                   <p className="text-slate-400 text-sm mb-6">Thêm email và mật khẩu để đăng nhập bằng tài khoản email/password</p>
+                  
+                  {auth.currentUser?.providerData.some(p => p.providerId === 'google.com') && (
+                    <div className="mb-4 p-4 bg-blue-500/10 border border-blue-500/30 rounded-2xl">
+                      <p className="text-xs text-blue-400 font-semibold">
+                        ⚠️ Email hiện tại: <span className="text-white">{auth.currentUser?.email}</span>
+                      </p>
+                      <p className="text-[10px] text-slate-400 mt-1">
+                        Email từ Google đã được liên kết sẵn. Vui lòng sử dụng email khác nếu muốn thêm phương thức đăng nhập mới.
+                      </p>
+                    </div>
+                  )}
                   
                   <div className="space-y-4">
                     <div>
