@@ -13,9 +13,9 @@ import {
   auth, db, googleProvider, facebookProvider, syncUserToFirestore, signInWithGoogle
 } from './services/firebase';
 import {
-  signInWithPopup, onAuthStateChanged, signOut, linkWithPopup, unlink,
+  signInWithPopup, onAuthStateChanged, signOut, linkWithPopup, unlink, linkWithCredential,
   createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile,
-  sendPasswordResetEmail, sendEmailVerification
+  sendPasswordResetEmail, sendEmailVerification, EmailAuthProvider
 } from 'firebase/auth';
 import { doc, updateDoc } from 'firebase/firestore';
 
@@ -237,6 +237,9 @@ const App: React.FC = () => {
   const [topic, setTopic] = useState("");
   const [generating, setGenerating] = useState(false);
   const [syncing, setSyncing] = useState(false);
+  const [isLinkEmailModalOpen, setIsLinkEmailModalOpen] = useState(false);
+  const [linkEmail, setLinkEmail] = useState("");
+  const [linkPassword, setLinkPassword] = useState("");
   
   const chatEndRef = useRef<HTMLDivElement>(null);
   const authMenuRef = useRef<HTMLDivElement>(null);
@@ -323,6 +326,26 @@ const App: React.FC = () => {
       alert("Accounts Linked Successfully!");
     } catch (error: any) {
       alert("Linking failed: " + error.message);
+    }
+  };
+
+  const handleLinkEmailPassword = async () => {
+    if (!auth.currentUser || !linkEmail || !linkPassword) {
+      alert("Vui lòng nhập email và mật khẩu");
+      return;
+    }
+    try {
+      const credential = EmailAuthProvider.credential(linkEmail, linkPassword);
+      await linkWithCredential(auth.currentUser, credential);
+      await sendEmailVerification(auth.currentUser);
+      const userData = await syncUserToFirestore(auth.currentUser);
+      setCurrentUser(userData as IVSUser);
+      setIsLinkEmailModalOpen(false);
+      setLinkEmail("");
+      setLinkPassword("");
+      alert("Email đã liên kết thành công! Vui lòng kiểm tra email để xác minh.");
+    } catch (error: any) {
+      alert("Liên kết email thất bại: " + error.message);
     }
   };
 
@@ -612,6 +635,51 @@ const App: React.FC = () => {
               onProfile={() => { setActiveTab('settings'); setIsAuthMenuOpen(false); }}
               onLogout={handleLogout}
             />
+            
+            {/* Email Linking Modal */}
+            {isLinkEmailModalOpen && (
+              <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+                <div className="bg-slate-900 border border-white/10 rounded-[2.5rem] p-8 w-full max-w-md relative">
+                  <button 
+                    onClick={() => setIsLinkEmailModalOpen(false)}
+                    className="absolute top-6 right-6 text-slate-400 hover:text-white transition-colors"
+                  >
+                    <X size={20} />
+                  </button>
+                  <h3 className="text-2xl font-black uppercase tracking-tight text-white mb-2">Liên kết Email</h3>
+                  <p className="text-slate-400 text-sm mb-6">Thêm email và mật khẩu để đăng nhập bằng tài khoản email/password</p>
+                  
+                  <div className="space-y-4">
+                    <div>
+                      <label className="text-[10px] font-bold text-slate-500 uppercase ml-1">Email</label>
+                      <input 
+                        type="email" 
+                        value={linkEmail}
+                        onChange={(e) => setLinkEmail(e.target.value)}
+                        placeholder="your@email.com"
+                        className="w-full bg-slate-950/50 border border-white/5 rounded-2xl px-5 py-4 text-sm font-bold focus:ring-1 focus:ring-orange-500/50 outline-none transition-all"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[10px] font-bold text-slate-500 uppercase ml-1">Mật khẩu</label>
+                      <input 
+                        type="password" 
+                        value={linkPassword}
+                        onChange={(e) => setLinkPassword(e.target.value)}
+                        placeholder="••••••••"
+                        className="w-full bg-slate-950/50 border border-white/5 rounded-2xl px-5 py-4 text-sm font-bold focus:ring-1 focus:ring-orange-500/50 outline-none transition-all"
+                      />
+                    </div>
+                    <button 
+                      onClick={handleLinkEmailPassword}
+                      className="w-full bg-gradient-to-r from-orange-500 to-red-500 text-white px-6 py-4 rounded-2xl font-black uppercase text-sm tracking-widest hover:opacity-90 transition-opacity"
+                    >
+                      Liên kết Email
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </header>
 
@@ -909,7 +977,12 @@ const App: React.FC = () => {
                                 <span className="text-xs font-bold text-emerald-400 uppercase tracking-wider">Đã liên kết</span>
                               </div>
                             ) : (
-                              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Chưa liên kết</span>
+                              <button 
+                                onClick={() => setIsLinkEmailModalOpen(true)}
+                                className="text-xs font-bold text-blue-400 hover:text-blue-300 uppercase tracking-wider"
+                              >
+                                Liên kết Email
+                              </button>
                             )}
                           </div>
                           
