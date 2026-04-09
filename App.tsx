@@ -482,7 +482,7 @@ const App: React.FC = () => {
         <div className="p-8 flex items-center gap-3">
           <div className="bg-gradient-to-br from-orange-400 to-sky-400 p-2.5 rounded-2xl shadow-lg shadow-orange-500/20"><Globe className="text-slate-950 w-5 h-5" /></div>
           <div>
-            <h1 className="text-lg font-black tracking-[0.18em] uppercase leading-none">IVS</h1>
+            <h1 className="text-lg font-black tracking-[0.18em] uppercase leading-none text-gradient">IVS</h1>
             <p className="text-[9px] font-semibold text-slate-400 tracking-[0.32em]">LEARNING.TOP</p>
           </div>
         </div>
@@ -493,8 +493,8 @@ const App: React.FC = () => {
               onClick={() => setActiveTab(tab.id as ViewTab)}
               className={`w-full flex items-center gap-3 px-5 py-3.5 rounded-2xl text-sm font-bold transition-all ${
                 activeTab === tab.id 
-                ? 'bg-white/8 text-white border border-orange-400/20 shadow-lg shadow-orange-500/10' 
-                : 'text-slate-400 hover:text-white hover:bg-white/5'
+                ? 'ivs-button-secondary text-white border border-orange-400/20 shadow-lg shadow-orange-500/10' 
+                : 'nav-link hover:bg-white/5'
               }`}
             >
               <tab.icon size={18} />
@@ -549,16 +549,16 @@ const App: React.FC = () => {
           {activeTab === 'dashboard' && (
             <div className="space-y-12 animate-in fade-in slide-in-from-bottom-6 duration-700">
               {/* Main Banner */}
-              <div className="bg-white/5 border border-white/10 p-8 md:p-14 rounded-[2.5rem] relative overflow-hidden shadow-2xl">
+              <div className="glass-card p-8 md:p-14 rounded-[2.5rem] relative overflow-hidden shadow-2xl gradient-bg">
                 <div className="absolute top-0 right-0 w-72 h-72 bg-orange-500/10 blur-[110px] rounded-full"></div>
                 <div className="absolute bottom-0 left-0 w-72 h-72 bg-sky-500/10 blur-[110px] rounded-full"></div>
                 <div className="relative z-10">
                   <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-[0.52em] mb-4">IVS Learning Core Node</p>
                   <h3 className="text-4xl md:text-7xl font-black tracking-tight text-white leading-[0.88] mb-6 max-w-4xl">
-                    HỆ SINH THÁI <span className="text-orange-400">TRI THỨC</span> <br/> CHO TƯƠNG LAI
+                    HỆ SINH THÁI <span className="text-gradient">TRI THỨC</span> <br/> CHO TƯƠNG LAI
                   </h3>
                   <div className="flex flex-wrap items-center gap-4 mt-8">
-                     <div className="bg-slate-950/40 border border-white/10 px-6 py-3 rounded-2xl backdrop-blur-md">
+                     <div className="ivs-card px-6 py-3 backdrop-blur-md">
                         <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest mb-1">Tiến độ cá nhân</p>
                         <p className="text-lg font-black text-white">{progressPercent}% hoàn thành</p>
                      </div>
@@ -573,7 +573,7 @@ const App: React.FC = () => {
                     <h4 className="text-xl md:text-2xl font-black uppercase tracking-tight text-white">Chương trình đào tạo</h4>
                     <p className="text-slate-400 text-xs font-semibold uppercase tracking-[0.32em]">Khám phá các lộ trình chuyên sâu</p>
                   </div>
-                  <button onClick={() => setActiveTab('explore')} className="flex items-center gap-2 text-[10px] font-semibold uppercase text-orange-400 hover:text-orange-300 transition-colors tracking-[0.24em]">
+                  <button onClick={() => setActiveTab('explore')} className="ivs-button-secondary flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.24em]">
                     Xem tất cả <Rocket size={14} />
                   </button>
                 </div>
@@ -583,13 +583,13 @@ const App: React.FC = () => {
                     <div
                       key={node.id}
                       onClick={() => setActiveTab('explore')}
-                      className={`group cursor-pointer bg-gradient-to-br ${node.color} border border-white/10 p-8 rounded-[2rem] transition-all hover-translate-y-transition ${node.borderColor} node-glow backdrop-blur-sm`}
+                      className={`feature-card group cursor-pointer p-8 rounded-[2rem] transition-all hover-translate-y-transition node-glow`}
                     >
                       <div className={`${node.accent} mb-6 transition-transform group-hover:scale-110 duration-500`}>
                         {node.icon}
                       </div>
                       <h5 className="text-[10px] font-semibold text-slate-400 uppercase tracking-[0.32em] mb-1">{node.subtitle}</h5>
-                      <h3 className="text-2xl font-black uppercase tracking-tight text-white mb-4">{node.title}</h3>
+                      <h3 className="text-2xl font-black uppercase tracking-tight text-white mb-4 text-gradient">{node.title}</h3>
                       <p className="text-xs text-slate-300/80 font-medium leading-relaxed mb-6">{node.desc}</p>
                       <div className="flex items-center gap-2 text-[9px] font-semibold uppercase tracking-[0.26em] text-slate-100 opacity-70 group-hover:opacity-100 transition-opacity">
                         Explore Node <ChevronUp className="rotate-90" size={12} />
@@ -601,17 +601,17 @@ const App: React.FC = () => {
 
               {/* Action Grid */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-8">
-                <div className="bg-white/5 border border-white/10 p-8 rounded-[2rem] backdrop-blur-md relative group overflow-hidden">
+                <div className="ivs-card p-8 rounded-[2rem] backdrop-blur-md relative group overflow-hidden">
                   <h3 className="text-sm md:text-base font-black mb-8 flex items-center gap-3 uppercase tracking-[0.28em]"><Zap size={20} className="text-orange-400" /> AI Roadmapper</h3>
                   <form onSubmit={(e) => { e.preventDefault(); handleGenerate(); }} className="space-y-5">
-                    <input type="text" value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="Nhập từ khóa (ví dụ: AI, React)..." className="w-full bg-slate-950/55 border border-white/10 rounded-2xl py-5 px-8 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400/30 font-semibold transition-all placeholder:text-slate-500" />
-                    <button onClick={handleGenerate} disabled={generating} className="w-full bg-gradient-to-r from-orange-400 to-sky-400 hover:opacity-95 disabled:opacity-50 text-slate-950 font-black py-5 rounded-2xl flex items-center justify-center gap-3 uppercase text-sm transition-all shadow-xl shadow-orange-500/10">
+                    <input type="text" value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="Nhập từ khóa (ví dụ: AI, React)..." className="ivs-input py-5 px-8 text-sm font-semibold" />
+                    <button onClick={handleGenerate} disabled={generating} className="ivs-button w-full py-5 rounded-2xl flex items-center justify-center gap-3 uppercase text-sm font-black disabled:opacity-50">
                       {generating ? <RefreshCcw size={20} className="animate-spin" /> : <Sparkles size={20} />}
                       {generating ? "Initializing..." : "Run Protocol"}
                     </button>
                   </form>
                   {!currentUser && <div className="absolute inset-0 bg-slate-950/70 backdrop-blur-[2px] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                    <button onClick={() => setIsAuthMenuOpen(true)} className="bg-white text-black px-6 py-3 rounded-xl font-black text-[10px] tracking-[0.24em] uppercase">Identity Link Required</button>
+                    <button onClick={() => setIsAuthMenuOpen(true)} className="ivs-button px-6 py-3 rounded-xl font-black text-[10px] tracking-[0.24em] uppercase">Identity Link Required</button>
                   </div>}
                 </div>
                 <Suspense fallback={

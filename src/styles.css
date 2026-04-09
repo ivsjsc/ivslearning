@@ -1,0 +1,140 @@
+@import 'tailwindcss';
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+body {
+  background: rgb(2, 6, 23);
+  color: rgb(241, 245, 249);
+  font-family: 'Inter', system-ui, sans-serif;
+  font-feature-settings: "rlig" 1, "calt" 1;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+.gradient-bg {
+  background: linear-gradient(135deg, rgb(15, 23, 42) 0%, rgb(88, 28, 135) 20%, rgb(2, 6, 23) 100%);
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 1rem;
+}
+
+.ivs-button {
+  padding: 0.75rem 1.5rem;
+  background: linear-gradient(to right, rgb(30, 64, 175), rgb(124, 58, 237));
+  color: white;
+  font-weight: 600;
+  border-radius: 0.75rem;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.ivs-button:hover {
+  box-shadow: 0 20px 25px -5px rgba(30, 64, 175, 0.25);
+  transform: translateY(-2px);
+}
+
+.ivs-button-secondary {
+  padding: 0.75rem 1.5rem;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: white;
+  font-weight: 600;
+  border-radius: 0.75rem;
+  transition: all 0.3s ease;
+}
+
+.ivs-button-secondary:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.ivs-card {
+  background: rgba(30, 41, 59, 0.5);
+  backdrop-filter: blur(4px);
+  border: 1px solid rgba(51, 65, 85, 0.5);
+  border-radius: 1rem;
+  padding: 1.5rem;
+  transition: all 0.3s ease;
+}
+
+.ivs-card:hover {
+  border-color: rgba(71, 85, 105, 0.5);
+}
+
+.ivs-input {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  background: rgba(30, 41, 59, 0.5);
+  border: 1px solid rgba(51, 65, 85, 0.5);
+  border-radius: 0.75rem;
+  color: white;
+  transition: all 0.3s ease;
+}
+
+.ivs-input::placeholder {
+  color: rgb(148, 163, 184);
+}
+
+.ivs-input:focus {
+  outline: none;
+  border-color: rgb(30, 64, 175);
+  box-shadow: 0 0 0 2px rgba(30, 64, 175, 0.2);
+}
+
+.text-gradient {
+  background: linear-gradient(to right, rgb(30, 64, 175), rgb(124, 58, 237), rgb(234, 88, 12));
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.nav-link {
+  color: rgb(203, 213, 225);
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.nav-link:hover {
+  color: white;
+}
+
+.feature-card {
+  position: relative;
+  overflow: hidden;
+  background: rgba(30, 41, 59, 0.3);
+  border: 1px solid rgba(51, 65, 85, 0.5);
+  border-radius: 1rem;
+  padding: 2rem;
+  transition: all 0.3s ease;
+}
+
+.feature-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(30, 64, 175, 0.1), transparent);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.feature-card:hover::before {
+  opacity: 1;
+}
+
+.feature-card:hover {
+  border-color: rgba(71, 85, 105, 0.5);
+}
+
+.text-shadow {
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.backdrop-blur-xl {
+  backdrop-filter: blur(16px);
+}
