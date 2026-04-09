@@ -896,6 +896,23 @@ const App: React.FC = () => {
                         </p>
                         
                         <div className="space-y-3">
+                          {/* Email/Password Account */}
+                          <div className="flex items-center justify-between rounded-2xl bg-white/5 px-4 py-3">
+                            <div className="flex items-center gap-3">
+                              <div className="w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center">
+                                <Mail size={16} className="text-slate-300" />
+                              </div>
+                              <span className="font-semibold text-white">Email/Password</span>
+                            </div>
+                            {auth.currentUser?.providerData.some(p => p.providerId === 'password') ? (
+                              <div className="flex items-center gap-2">
+                                <span className="text-xs font-bold text-emerald-400 uppercase tracking-wider">Đã liên kết</span>
+                              </div>
+                            ) : (
+                              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Chưa liên kết</span>
+                            )}
+                          </div>
+                          
                           {/* Google Account */}
                           <div className="flex items-center justify-between rounded-2xl bg-white/5 px-4 py-3">
                             <div className="flex items-center gap-3">
