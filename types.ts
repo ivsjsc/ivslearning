@@ -60,3 +60,13 @@ export interface AivyMessage {
   text: string;
   timestamp: number;
 }
+
+export interface EcoApp {
+  name: string;
+  url: string;
+  icon: string;
+  desc: string;
+  tagline?: string;
+  category: string;
+  features?: string[];
+}

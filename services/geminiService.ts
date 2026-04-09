@@ -6,7 +6,7 @@ const apiCache = new Map<string, { data: any, timestamp: number }>();
 
 const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes
 
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+const ai = new GoogleGenAI({ apiKey: import.meta.env.VITE_GEMINI_API_KEY || 'placeholder_key' });
 
 // Helper function to check if cache is still valid
 const isCacheValid = (timestamp: number): boolean => {
@@ -14,6 +14,15 @@ const isCacheValid = (timestamp: number): boolean => {
 };
 
 export const generateRoadmap = async (topic: string): Promise<any> => {
+  // Check if API key is configured
+  if (!import.meta.env.VITE_GEMINI_API_KEY || import.meta.env.VITE_GEMINI_API_KEY === 'placeholder_key' || import.meta.env.VITE_GEMINI_API_KEY === 'your_gemini_api_key_here') {
+    return {
+      title: "AI Roadmap Unavailable",
+      description: "Please configure a valid Gemini API key to generate AI-powered learning roadmaps.",
+      tasks: []
+    };
+  }
+
   const cacheKey = `roadmap_${topic.toLowerCase().trim()}`;
   
   // Check cache first
@@ -66,13 +75,25 @@ export const generateRoadmap = async (topic: string): Promise<any> => {
     apiCache.set(cacheKey, { data: result, timestamp: Date.now() });
     
     return result;
-  } catch (error) {
+  } catch (error: any) {
     console.error("Error generating roadmap:", error);
+    if (error.message?.includes('API key not valid')) {
+      return {
+        title: "AI Roadmap Unavailable",
+        description: "AI service is currently unavailable. Please check the API key configuration.",
+        tasks: []
+      };
+    }
     throw error;
   }
 };
 
 export const chatWithAivy = async (history: {role: string, text: string}[], message: string) => {
+  // Check if API key is configured
+  if (!import.meta.env.VITE_GEMINI_API_KEY || import.meta.env.VITE_GEMINI_API_KEY === 'placeholder_key' || import.meta.env.VITE_GEMINI_API_KEY === 'your_gemini_api_key_here') {
+    return "Aivy is currently offline. Please configure a valid Gemini API key to enable AI chat features.";
+  }
+
   // Create a unique cache key based on the message and recent history
   const historyContext = history.slice(-3).map(msg => msg.text).join('|');
   const cacheKey = `chat_${message.substring(0, 20).toLowerCase().replace(/\s+/g, '_')}_${historyContext.substring(0, 30)}`;
@@ -97,8 +118,11 @@ export const chatWithAivy = async (history: {role: string, text: string}[], mess
     apiCache.set(cacheKey, { data: result.text, timestamp: Date.now() });
     
     return result.text;
-  } catch (error) {
+  } catch (error: any) {
     console.error("Error chatting with Aivy:", error);
+    if (error.message?.includes('API key not valid')) {
+      return "Aivy is having connection issues. Please check the API key configuration.";
+    }
     throw error;
   }
 };

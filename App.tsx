@@ -105,6 +105,43 @@ const IVS_ECOSYSTEM = [
     desc: "Nền tảng học tiếng Anh toàn diện cho học sinh từ mầm non đến trung học và người đi làm.",
     category: "Learning"
   },
+  // Educational Center Apps
+  {
+    name: "IVS CenterCare",
+    url: "#",
+    icon: "🏢",
+    tagline: "Platform #1",
+    desc: "Nền tảng quản trị toàn diện đồng bộ dữ liệu học viên, lịch học, học phí và báo cáo vận hành thời gian thực.",
+    features: ["Quản lý Học phí", "Điểm danh Số", "Đồng bộ App Phụ huynh", "Xếp lịch Thông minh"],
+    category: "Education Center"
+  },
+  {
+    name: "IVS Examia",
+    url: "#",
+    icon: "📊",
+    tagline: "Platform #2",
+    desc: "Hệ thống khảo thí chuyên nghiệp cho trung tâm ngoại ngữ, cung cấp giải pháp toàn diện cho thi giữa kỳ, cuối kỳ và thi thử quốc tế.",
+    features: ["Chấm điểm Tự động", "Phân tích Năng lực", "Ngân hàng Câu hỏi", "Chống gian lận"],
+    category: "Education Center"
+  },
+  {
+    name: "ELearners",
+    url: "#",
+    icon: "📚",
+    tagline: "Platform #3",
+    desc: "Ứng dụng tự học tương tác cho học sinh K-12 với lộ trình cá nhân hóa, kết nối việc học tại trung tâm và tại nhà.",
+    features: ["Bài học Game hóa", "Phản hồi Giọng nói AI", "Theo dõi Mục tiêu Ngày", "Hệ thống Phần thưởng"],
+    category: "Education Center"
+  },
+  {
+    name: "Testing Placement",
+    url: "#",
+    icon: "🎯",
+    tagline: "Platform #4",
+    desc: "Công cụ kiểm tra trình độ đầu vào chính xác, tối ưu hóa việc phân loại lớp.",
+    features: ["Kiểm tra Tự động", "Phân loại Cấp độ", "Kết quả Tức thì", "Xuất Báo cáo"],
+    category: "Education Center"
+  },
   {
     name: "IVS KinderLink",
     url: "https://ivskinderlink.web.app/",
@@ -178,7 +215,7 @@ const IVS_ECOSYSTEM = [
   }
 ];
 
-const ECO_CATEGORIES = ["All", "Learning", "Management", "Specialized", "Creative", "Media"];
+const ECO_CATEGORIES = ["All", "Learning", "Management", "Specialized", "Creative", "Media", "Education Center"];
 
 const App: React.FC = () => {
   const [activeTab, setActiveTab] = useLocalStorage<ViewTab>('ivs_active_tab', 'dashboard');
@@ -210,11 +247,32 @@ const App: React.FC = () => {
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      if (user) {
-        const userData = await syncUserToFirestore(user);
-        setCurrentUser(userData as IVSUser);
-      } else {
-        setCurrentUser(null);
+      try {
+        if (user) {
+          const userData = await syncUserToFirestore(user);
+          setCurrentUser(userData as IVSUser);
+        } else {
+          setCurrentUser(null);
+        }
+      } catch (error) {
+        console.error('Auth state change error:', error);
+        // Set basic user data even if sync fails
+        if (user) {
+          setCurrentUser({
+            uid: user.uid,
+            email: user.email || '',
+            displayName: user.displayName || 'IVS Member',
+            photoURL: user.photoURL || '',
+            role: UserRole.LEARNER,
+            isApproved: true,
+            createdAt: new Date(),
+            preferences: { theme: 'dark', notifications: true },
+            enrolledCourses: [],
+            linkedProviders: []
+          } as IVSUser);
+        } else {
+          setCurrentUser(null);
+        }
       }
       setLoadingAuth(false);
     });
@@ -822,6 +880,75 @@ const App: React.FC = () => {
                           </div>
                         </div>
                      </div>
+                     
+                     {/* Account Linking Section */}
+                     <div className="p-8 bg-gradient-to-br from-blue-500/[0.05] to-purple-500/[0.05] border border-blue-500/20 rounded-[2.5rem] space-y-4">
+                        <h4 className="text-sm font-black uppercase tracking-[0.2em] text-blue-400 flex items-center gap-2">
+                           <LinkIcon size={16} /> Linked Accounts
+                        </h4>
+                        <p className="text-[11px] text-slate-400 font-medium">
+                           Liên kết các tài khoản social để đăng nhập bằng nhiều phương thức
+                        </p>
+                        
+                        <div className="space-y-3">
+                          {/* Google Account */}
+                          <div className="flex items-center justify-between rounded-2xl bg-white/5 px-4 py-3">
+                            <div className="flex items-center gap-3">
+                              <div className="w-8 h-8 rounded-full bg-white flex items-center justify-center">
+                                <svg width="16" height="16" viewBox="0 0 24 24">
+                                  <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                                  <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                                  <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                                  <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                                </svg>
+                              </div>
+                              <span className="font-semibold text-white">Google</span>
+                            </div>
+                            {currentUser.linkedProviders?.includes('google.com') ? (
+                              <button 
+                                onClick={() => handleUnlinkAccount('google.com')}
+                                className="text-xs font-bold text-red-400 hover:text-red-300 uppercase tracking-wider"
+                              >
+                                Hủy liên kết
+                              </button>
+                            ) : (
+                              <button 
+                                onClick={() => handleLinkAccount('google')}
+                                className="text-xs font-bold text-blue-400 hover:text-blue-300 uppercase tracking-wider"
+                              >
+                                Liên kết
+                              </button>
+                            )}
+                          </div>
+                          
+                          {/* Facebook Account */}
+                          <div className="flex items-center justify-between rounded-2xl bg-white/5 px-4 py-3">
+                            <div className="flex items-center gap-3">
+                              <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="white">
+                                  <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                                </svg>
+                              </div>
+                              <span className="font-semibold text-white">Facebook</span>
+                            </div>
+                            {currentUser.linkedProviders?.includes('facebook.com') ? (
+                              <button 
+                                onClick={() => handleUnlinkAccount('facebook.com')}
+                                className="text-xs font-bold text-red-400 hover:text-red-300 uppercase tracking-wider"
+                              >
+                                Hủy liên kết
+                              </button>
+                            ) : (
+                              <button 
+                                onClick={() => handleLinkAccount('facebook')}
+                                className="text-xs font-bold text-blue-400 hover:text-blue-300 uppercase tracking-wider"
+                              >
+                                Liên kết
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                     </div>
                   </div>
                 </div>
               </div>
@@ -919,14 +1046,24 @@ const App: React.FC = () => {
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {IVS_ECOSYSTEM.filter(app => ecoFilter === "All" || app.category === ecoFilter).map((app, i) => (
-                  <a key={i} href={app.url} target="_blank" rel="noopener noreferrer" className="bg-slate-900/50 border border-slate-800 p-8 rounded-[2.5rem] hover:border-orange-500/50 transition-all group relative overflow-hidden">
-                    <div className="absolute top-0 right-0 p-4 opacity-0 group-hover:opacity-100 transition-opacity"><ExternalLink size={16} className="text-orange-500" /></div>
+                  <a key={i} href={app.url} target="_blank" rel="noopener noreferrer" className={`bg-slate-900/50 border ${app.category === 'Education Center' ? 'border-blue-500/30' : 'border-slate-800'} p-8 rounded-[2.5rem] hover:${app.category === 'Education Center' ? 'border-blue-500' : 'border-orange-500'} transition-all group relative overflow-hidden ${app.category === 'Education Center' ? 'col-span-1 sm:col-span-2 lg:col-span-1' : ''}`}>
+                    <div className="absolute top-0 right-0 p-4 opacity-0 group-hover:opacity-100 transition-opacity"><ExternalLink size={16} className={app.category === 'Education Center' ? 'text-blue-500' : 'text-orange-500'} /></div>
                     <div className="text-4xl group-hover:scale-110 transition-transform duration-500">{app.icon}</div>
-                    <h4 className="text-lg font-black group-hover:text-orange-500 transition-colors uppercase tracking-tight">{app.name}</h4>
+                    <h4 className={`text-lg font-black group-hover:${app.category === 'Education Center' ? 'text-blue-400' : 'text-orange-500'} transition-colors uppercase tracking-tight`}>{app.name}</h4>
                     {app.tagline && (
                       <p className="text-[11px] text-slate-400 mt-2 font-semibold">{app.tagline}</p>
                     )}
                     <p className="text-[11px] text-slate-500 mt-3 leading-relaxed font-medium line-clamp-2">{app.desc}</p>
+                    {app.features && (
+                      <div className="mt-4 space-y-2">
+                        {app.features.map((feature, idx) => (
+                          <div key={idx} className="flex items-center gap-2 text-[10px] text-slate-400">
+                            <div className="w-1.5 h-1.5 rounded-full bg-blue-400"></div>
+                            {feature}
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </a>
                 ))}
               </div>
