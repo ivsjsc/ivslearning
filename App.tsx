@@ -433,6 +433,7 @@ const App: React.FC = () => {
 
   if (loadingAuth) return (
     <div className="min-h-screen bg-[#020617] flex flex-col items-center justify-center font-black italic text-orange-500">
+      <img src="/images/logo/logo-ivslearning-square.png" alt="IVS Learning" className="w-16 h-16 mb-6 animate-pulse" />
       <div className="text-2xl mb-6">IVS_CORE_LOADING...</div>
       <LoadingSpinner size="lg" className="text-orange-500" />
     </div>
@@ -480,11 +481,7 @@ const App: React.FC = () => {
       {/* Sidebar Navigation */}
       <aside className="w-72 border-r border-white/10 bg-slate-950/70 hidden lg:flex flex-col sticky top-0 h-screen backdrop-blur-2xl relative z-10">
         <div className="p-8 flex items-center gap-3">
-          <div className="bg-gradient-to-br from-orange-400 to-sky-400 p-2.5 rounded-2xl shadow-lg shadow-orange-500/20"><Globe className="text-slate-950 w-5 h-5" /></div>
-          <div>
-            <h1 className="text-lg font-black tracking-[0.18em] uppercase leading-none text-gradient">IVS</h1>
-            <p className="text-[9px] font-semibold text-slate-400 tracking-[0.32em]">LEARNING.TOP</p>
-          </div>
+          <img src="/images/logo/logo-ivslearning.png" alt="IVS Learning" className="h-10 w-auto" />
         </div>
         <nav className="flex-1 px-4 space-y-1.5 mt-6">
           {navigation.map(tab => (
@@ -508,8 +505,7 @@ const App: React.FC = () => {
         {/* Header */}
         <header className="h-20 border-b border-white/10 bg-slate-950/55 backdrop-blur-2xl flex items-center justify-between px-6 md:px-10 sticky top-0 z-40">
           <div className="flex items-center gap-4 lg:hidden">
-            <Globe className="text-orange-400 w-6 h-6" />
-            <h1 className="text-sm font-black tracking-[0.18em] uppercase">IVS</h1>
+            <img src="/images/logo/logo-ivslearning.png" alt="IVS Learning" className="h-8 w-auto" />
           </div>
           <div className="hidden md:flex items-center gap-2">
             <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></div>
@@ -632,6 +628,36 @@ const App: React.FC = () => {
                 <div>
                   <h2 className="text-3xl md:text-5xl font-black italic tracking-tighter uppercase leading-none">Learning Vault</h2>
                   <p className="text-slate-500 text-sm font-bold tracking-widest mt-2">GLOBAL KNOWLEDGE NODES • OPEN ACCESS</p>
+                </div>
+              </div>
+              
+              {/* Search and Filter Bar */}
+              <div className="ivs-card p-6">
+                <div className="flex flex-col lg:flex-row gap-4">
+                  <div className="flex-1">
+                    <input
+                      type="text"
+                      placeholder="Tìm kiếm khóa học..."
+                      className="ivs-input w-full"
+                    />
+                  </div>
+                  <div className="flex gap-2">
+                    <select className="ivs-input px-4 py-2">
+                      <option>Tất cả cấp độ</option>
+                      <option>Beginner</option>
+                      <option>Intermediate</option>
+                      <option>Advanced</option>
+                    </select>
+                    <select className="ivs-input px-4 py-2">
+                      <option>Tất cả danh mục</option>
+                      <option>Academy</option>
+                      <option>Celestech</option>
+                      <option>Consulting</option>
+                    </select>
+                    <button className="ivs-button px-6">
+                      <Search size={16} />
+                    </button>
+                  </div>
                 </div>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">

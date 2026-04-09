@@ -120,7 +120,7 @@ const AuthMenu: React.FC<AuthMenuProps> = (props) => {
                 <div className="relative text-center text-[10px] uppercase tracking-[0.3em] text-slate-500"><span className="bg-slate-950 px-2">Hoặc</span></div>
               </div>
               <button type="button" onClick={onGoogle} className="w-full flex items-center gap-3 px-4 py-3 bg-white text-black rounded-xl text-xs font-black uppercase hover:opacity-90">
-                <Globe size={16} /> Google
+                <img src="/images/logo/logo-ivslearning-square.png" alt="IVS Learning" className="w-4 h-4" /> Google
               </button>
               <button type="button" onClick={onFacebook} className="w-full flex items-center gap-3 px-4 py-3 bg-[#1877F2] text-white rounded-xl text-xs font-black uppercase hover:opacity-90">
                 <Facebook size={16} /> Facebook
