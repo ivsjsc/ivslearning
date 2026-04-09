@@ -285,7 +285,12 @@ const App: React.FC = () => {
         ? await signInWithGoogle()
         : await signInWithPopup(auth, facebookProvider);
       if (result.user) {
-        await syncUserToFirestore(result.user);
+        try {
+          await syncUserToFirestore(result.user);
+        } catch (syncError: any) {
+          console.error('Sync error, but login succeeded:', syncError);
+          // Continue even if sync fails - user is logged in
+        }
         setIsAuthMenuOpen(false);
       }
     } catch (error: any) {
@@ -298,7 +303,7 @@ const App: React.FC = () => {
       } else if (error.code === 'auth/popup-blocked') {
         errorMsg = 'Popup blocked. Please allow popups and try again.';
       } else if (error.message.includes('Missing or insufficient permissions')) {
-        errorMsg = 'Permission denied. Please check your account settings.';
+        errorMsg = 'Login succeeded but data sync failed. Please try again.';
       } else {
         errorMsg = 'Neural Link failed: ' + error.message;
       }
