@@ -1044,6 +1044,23 @@ const App: React.FC = () => {
                   ))}
                 </div>
               </div>
+              
+              {ecoFilter === "Education Center" && (
+                <div className="glass-card p-8 rounded-[2.5rem] border border-blue-500/30">
+                  <div className="flex items-center gap-4 mb-4">
+                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center">
+                      <span className="text-2xl">🏫</span>
+                    </div>
+                    <div>
+                      <h3 className="text-xl font-black text-gradient uppercase tracking-tight">Ứng dụng cho Trung tâm Giáo dục</h3>
+                      <p className="text-slate-400 text-xs font-semibold uppercase tracking-wider">Bộ ứng dụng quản lý trung tâm giáo dục IVS</p>
+                    </div>
+                  </div>
+                  <p className="text-slate-300 text-sm leading-relaxed">
+                    Giải pháp dễ dùng cho trung tâm giáo dục: quản lý vận hành, khảo thí và học tập trên cùng một hệ thống.
+                  </p>
+                </div>
+              )}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {IVS_ECOSYSTEM.filter(app => ecoFilter === "All" || app.category === ecoFilter).map((app, i) => (
                   <a key={i} href={app.url} target="_blank" rel="noopener noreferrer" className={`bg-slate-900/50 border ${app.category === 'Education Center' ? 'border-blue-500/30' : 'border-slate-800'} p-8 rounded-[2.5rem] hover:${app.category === 'Education Center' ? 'border-blue-500' : 'border-orange-500'} transition-all group relative overflow-hidden ${app.category === 'Education Center' ? 'col-span-1 sm:col-span-2 lg:col-span-1' : ''}`}>
