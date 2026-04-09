@@ -4,10 +4,9 @@ import {
   getAuth, 
   GoogleAuthProvider, 
   FacebookAuthProvider, 
-  signInWithPopup, 
+  signInWithPopup,
   linkWithPopup,
   unlink,
-  onAuthStateChanged,
   User
 } from 'firebase/auth';
 import { 
@@ -18,19 +17,37 @@ import {
   updateDoc,
   serverTimestamp 
 } from 'firebase/firestore';
+import { UserRole } from '../types';
 
-// Firebase configuration for project ivs-159a7
 const firebaseConfig = {
-  apiKey: "AIzaSyAOxCF0PhA6s3DtvETux-kXGTXRTlpL4vs",
-  authDomain: "ivs-159a7.firebaseapp.com",
-  projectId: "ivs-159a7",
-  storageBucket: "ivs-159a7.firebasestorage.app",
-  messagingSenderId: "452959273724",
-  appId: "1:452959273724:web:e4751aeecafe92ee040d79",
-  measurementId: "G-1H5PFQ4HJ6"
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID
 };
 
-const app = initializeApp(firebaseConfig);
+export const isFirebaseConfigured = Boolean(
+  firebaseConfig.apiKey &&
+  firebaseConfig.authDomain &&
+  firebaseConfig.projectId &&
+  firebaseConfig.appId
+);
+
+if (!isFirebaseConfigured) {
+  console.warn('Missing Firebase config. Set VITE_FIREBASE_* environment variables.');
+}
+
+const app = isFirebaseConfigured ? initializeApp(firebaseConfig) : initializeApp({
+  apiKey: 'missing',
+  authDomain: 'missing',
+  projectId: 'missing',
+  storageBucket: 'missing',
+  messagingSenderId: 'missing',
+  appId: 'missing'
+});
 // Initialize Analytics only in browser
 let analytics: any = null;
 try {
@@ -49,34 +66,49 @@ export const db = getFirestore(app);
 
 export const googleProvider = new GoogleAuthProvider();
 export const facebookProvider = new FacebookAuthProvider();
+googleProvider.setCustomParameters({ prompt: 'select_account' });
+facebookProvider.setCustomParameters({ display: 'popup' });
+
+export const signInWithGoogle = async () => {
+  return signInWithPopup(auth, googleProvider);
+};
 
 // Firestore User Sync Helper
-export const syncUserToFirestore = async (user: User, additionalData?: any) => {
+export const syncUserToFirestore = async (
+  user: User,
+  additionalData?: any,
+  role: UserRole = UserRole.LEARNER
+) => {
   const userRef = doc(db, 'users', user.uid);
   const userSnap = await getDoc(userRef);
 
   if (!userSnap.exists()) {
-    // Tạo user mới mặc định là Learner
+    const providerIds = user.providerData
+      .map(p => p.providerId)
+      .filter(Boolean);
     const userData = {
       uid: user.uid,
       email: user.email || '',
       displayName: user.displayName || 'IVS Member',
       photoURL: user.photoURL || '',
-      role: 'learner',
+      role,
       isApproved: true,
       createdAt: serverTimestamp(),
       preferences: { theme: 'dark', notifications: true },
       enrolledCourses: [],
-      linkedProviders: user.providerData.map(p => p.providerId),
+      linkedProviders: providerIds,
       ...additionalData
     };
     await setDoc(userRef, userData);
     return userData;
   } else {
     // Cập nhật thông tin đăng nhập và các provider liên kết
+    const providerIds = user.providerData
+      .map(p => p.providerId)
+      .filter(Boolean);
     const updates = {
       lastLogin: serverTimestamp(),
-      linkedProviders: user.providerData.map(p => p.providerId)
+      linkedProviders: providerIds
     };
     await updateDoc(userRef, updates);
     return { ...userSnap.data(), ...updates };

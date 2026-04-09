@@ -1,0 +1,61 @@
+openapi: 3.0.3
+info:
+  title: IVSLearning API
+  version: 1.0.0
+  description: API cho 3 luồng tài khoản
+servers:
+  - url: https://api.ivslearning.top/v1
+paths:
+  /auth/register:
+    post:
+      summary: Đăng ký theo vai trò
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email: {type: string}
+                phone: {type: string}
+                password: {type: string}
+                full_name: {type: string}
+                role: {type: string, enum: [student,teacher,partner]}
+                goals: {type: array, items: {type: string}}
+  /auth/login:
+    post:
+      summary: Đăng nhập OTP hoặc password
+  /courses:
+    get:
+      summary: Danh sách khóa học
+    post:
+      summary: Giáo viên tạo khóa học
+  /enrollments:
+    post:
+      summary: Đăng ký khóa học sau thanh toán
+  /lessons/{id}/progress:
+    post:
+      summary: Cập nhật tiến độ
+  /ai/chat:
+    post:
+      summary: AI Tutor chat
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                course_id: {type: string}
+                message: {type: string}
+  /assignments/{id}/submit:
+    post:
+      summary: Nộp bài
+  /assignments/{id}/grade-ai:
+    post:
+      summary: Chấm điểm AI
+  /analytics/progress:
+    get:
+      summary: Progress Analytics theo kỹ năng
+  /admin/partners:
+    get:
+      summary: Quản lý đối tác và tỉnh thành

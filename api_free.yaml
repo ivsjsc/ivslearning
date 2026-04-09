@@ -1,0 +1,80 @@
+
+openapi: 3.0.3
+info:
+  title: IVSLearning FREE API
+  version: 2.0.0
+  description: Nền tảng học miễn phí - Cơ sở tạo khóa học, Học viên học và nhận chứng chỉ
+servers:
+  - url: https://api.ivslearning.top/v1
+paths:
+  /auth/register:
+    post:
+      summary: Đăng ký Học viên hoặc Cơ sở giáo dục
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password, full_name, role]
+              properties:
+                email: {type: string}
+                password: {type: string}
+                full_name: {type: string}
+                role: {type: string, enum: [student, institution]}
+                org_name: {type: string, description: "Bắt buộc nếu role=institution"}
+  
+  /institutions/me:
+    get: {summary: "Hồ sơ cơ sở"}
+    put: {summary: "Cập nhật logo, website, liên kết ivsacademy.edu.vn"}
+
+  /courses:
+    get:
+      summary: Danh sách khóa học miễn phí đã publish
+      parameters:
+        - name: category
+          in: query
+          schema: {type: string}
+    post:
+      summary: Cơ sở tạo khóa học mới
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title: {type: string}
+                description: {type: string}
+                category: {type: string}
+
+  /courses/{id}/publish:
+    post: {summary: "Xuất bản khóa học - học viên có thể vào học ngay"}
+
+  /courses/{id}/lessons:
+    post: {summary: "Thêm bài học video/pdf/quiz"}
+
+  /enroll:
+    post:
+      summary: Học viên ghi danh miễn phí 1-click
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                course_id: {type: string}
+
+  /progress:
+    post: {summary: "Đánh dấu hoàn thành bài học"}
+
+  /certificates/issue:
+    post:
+      summary: Cấp chứng chỉ tự động khi hoàn thành 100%
+      responses:
+        '200':
+          description: Trả về certificate_code và pdf_url
+
+  /certificates/verify/{code}:
+    get: {summary: "Xác minh chứng chỉ công khai"}
+
+  /ai/chat:
+    post: {summary: "AI Tutor hỗ trợ học viên miễn phí"}

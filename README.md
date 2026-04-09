@@ -1,43 +1,49 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# IVSLearning - Gói triển khai ngay
 
-# Run and deploy your AI Studio app
+## Đã tạo cho bạn
+1. schema.sql - chạy trên PostgreSQL 15+
+2. .env.example - cấu hình đầy đủ
+3. openapi.yaml - 10 endpoint cốt lõi
+4. Prototype HTML đã cập nhật footer
 
-This contains everything you need to run your app locally.
+## Bước thực hiện ngay (30-45 phút)
+### 1) Database
+psql -U postgres -c "CREATE DATABASE ivslearning;"
+psql -U postgres -d ivslearning -f schema.sql
 
-View your app in AI Studio: https://ai.studio/apps/drive/1gGJ1PRAIb01-K1EX1oFaxQErLgqq-uUj
+### 2) Backend khởi tạo nhanh (NestJS)
+npx @nestjs/cli new ivs-api
+cd ivs-api
+npm i @nestjs/config @nestjs/jwt pg typeorm bcrypt
 
-## Run Locally
+Copy .env.example -> .env, điền DATABASE_URL
 
-**Prerequisites:**  Node.js
+### 3) Cấu hình 3 luồng
+- AuthModule: register với role, gửi OTP qua SMS_PROVIDER
+- StudentModule: goals -> lưu vào users.goals, gọi AI gợi ý 3 khóa
+- TeacherModule: upload rubric JSON, bật ai_grading_enabled
+- PartnerModule: sync với ivsacademy.edu.vn qua webhook
 
+### 4) AI Tutor
+Trong /ai/chat:
+- Kiểm tra ai_usage_daily < 50000
+- Gọi AI_PROVIDER với system prompt tiếng Việt theo course_id
+- Lưu vào ai_chats, trả về message
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+### 5) Thanh toán VNPay
+- Tạo order -> payments status pending
+- Return URL cập nhật enrollments, gửi notification qua Zalo OA
 
-## Production Deployment Notes
+### 6) Kết nối với hệ thống hiện có
+- Thêm link footer đã cập nhật
+- Tạo cron sync mỗi đêm với https://ivsacademy.edu.vn/learning-materials.html
 
-### Tailwind CSS
-For production deployment, install Tailwind CSS locally instead of using the CDN:
-1. Install dependencies: `npm install -D tailwindcss postcss autoprefixer`
-2. Initialize: `npx tailwindcss init -p`
-3. Configure `tailwind.config.js` and `postcss.config.js`
-4. Import in your main CSS file: `@tailwind base; @tailwind components; @tailwind utilities;`
-5. Remove the CDN script from `index.html`
+## Checklist cấu hình bắt buộc
+[ ] JWT_SECRET 32 ký tự
+[ ] S3 bucket public read cho video
+[ ] AI daily limit 50k token
+[ ] 2FA cho role admin
+[ ] Backup DB 2h sáng hàng ngày
+[ ] Zalo OA template: nhắc học, chấm xong, sắp hết hạn
 
-### Firebase Configuration
-For Firebase authentication to work properly in production:
-1. Go to Firebase Console → Authentication → Settings
-2. Add your production domain to the "Authorized domains" list
-3. For example, if deploying to `https://yourdomain.com`, add `yourdomain.com` to the list
-4. Also update the Firebase project settings to allow the domain for OAuth redirects
-
-### Environment Variables
-Make sure to set the GEMINI_API_KEY environment variable in your hosting platform:
-```bash
-GEMINI_API_KEY=your_api_key_here
-```
+Liên hệ hợp tác: https://minhtriet.online

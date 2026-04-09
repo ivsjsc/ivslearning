@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Chứng chỉ IVSLearning</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500&display=swap');
+  body { margin:0; background:#f1f5f9; display:flex; align-items:center; justify-content:center; min-height:100vh; font-family:'Inter',sans-serif; }
+  .cert { width:1123px; height:794px; background:white; position:relative; box-shadow:0 20px 50px rgba(0,0,0,.15); overflow:hidden; }
+  .border { position:absolute; inset:24px; border:3px solid #1e40af; }
+  .inner { position:absolute; inset:32px; border:1px solid #93c5fd; }
+  .header { text-align:center; padding-top:60px; }
+  .logo { width:80px; height:80px; margin:0 auto; background:linear-gradient(135deg,#2563eb,#7c3aed); border-radius:20px; display:flex; align-items:center; justify-content:center; color:white; font-weight:800; font-size:28px; }
+  .title { font-family:'Playfair Display',serif; font-size:48px; color:#1e3a8a; margin:20px 0 8px; }
+  .subtitle { color:#64748b; letter-spacing:3px; text-transform:uppercase; font-size:14px; }
+  .content { text-align:center; margin-top:50px; padding:0 120px; }
+  .name { font-family:'Playfair Display',serif; font-size:42px; color:#0f172a; border-bottom:2px solid #e2e8f0; padding-bottom:12px; margin:30px 0; }
+  .course { font-size:22px; color:#334155; font-weight:500; margin:20px 0; }
+  .footer { position:absolute; bottom:80px; left:0; right:0; display:flex; justify-content:space-between; padding:0 100px; }
+  .sign { text-align:center; }
+  .sign-line { width:200px; height:1px; background:#334155; margin:0 auto 8px; }
+  .meta { position:absolute; bottom:30px; width:100%; text-align:center; font-size:12px; color:#64748b; }
+  .qr { position:absolute; right:100px; bottom:140px; width:80px; height:80px; background:#f1f5f9; display:flex; align-items:center; justify-content:center; font-size:10px; color:#64748b; }
+</style>
+</head>
+<body>
+<div class="cert">
+  <div class="border"></div><div class="inner"></div>
+  <div class="header">
+    <div class="logo">IVS</div>
+    <div class="title">Chứng Chỉ Hoàn Thành</div>
+    <div class="subtitle">IVSLearning - Nền tảng học tập suốt đời</div>
+  </div>
+  <div class="content">
+    <div style="font-size:16px; color:#475569;">Chứng nhận</div>
+    <div class="name">{{FULL_NAME}}</div>
+    <div style="font-size:16px; color:#475569;">đã hoàn thành xuất sắc khóa học</div>
+    <div class="course">"{{COURSE_TITLE}}"</div>
+    <div style="font-size:15px; color:#64748b; margin-top:30px;">Cấp bởi {{ORG_NAME}}</div>
+  </div>
+  <div class="footer">
+    <div class="sign"><div class="sign-line"></div><div style="font-weight:500;">{{INSTRUCTOR_NAME}}</div><div style="font-size:12px; color:#64748b;">Giảng viên</div></div>
+    <div class="sign"><div class="sign-line"></div><div style="font-weight:500;">IVS JSC</div><div style="font-size:12px; color:#64748b;">Giám đốc đào tạo</div></div>
+  </div>
+  <div class="qr">QR VERIFY</div>
+  <div class="meta">Mã chứng chỉ: {{CERT_CODE}} | Ngày cấp: {{ISSUE_DATE}} | Xác minh tại ivslearning.top/verify | Liên kết: ivsacademy.edu.vn | Hợp tác: minhtriet.online</div>
+</div>
+</body>
+</html>

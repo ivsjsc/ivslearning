@@ -10,10 +10,12 @@ import {
 import { Task, Course, ViewTab, AivyMessage, TaskCategory, UserRole, IVSUser } from './types';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import {
-  auth, db, googleProvider, facebookProvider, syncUserToFirestore
+  auth, db, googleProvider, facebookProvider, syncUserToFirestore, signInWithGoogle
 } from './services/firebase';
 import {
-  signInWithPopup, onAuthStateChanged, signOut, linkWithPopup, unlink
+  signInWithPopup, onAuthStateChanged, signOut, linkWithPopup, unlink,
+  createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile,
+  sendPasswordResetEmail, sendEmailVerification
 } from 'firebase/auth';
 import { doc, updateDoc } from 'firebase/firestore';
 
@@ -29,6 +31,7 @@ import ErrorBoundary from './components/ErrorBoundary';
 import LoadingSpinner from './components/LoadingSpinner';
 import Skeleton from './components/Skeleton';
 import OptimizedImage from './components/OptimizedImage';
+import AuthMenu from './components/AuthMenu';
 
 const LEARNING_NODES = [
   {
@@ -187,6 +190,12 @@ const App: React.FC = () => {
   
   const [isAivyOpen, setIsAivyOpen] = useState(false);
   const [isAuthMenuOpen, setIsAuthMenuOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
+  const [authEmail, setAuthEmail] = useState("");
+  const [authPassword, setAuthPassword] = useState("");
+  const [authDisplayName, setAuthDisplayName] = useState("");
+  const [authError, setAuthError] = useState("");
+  const [authInfo, setAuthInfo] = useState("");
   const [aivyInput, setAivyInput] = useState("");
   const [topic, setTopic] = useState("");
   const [generating, setGenerating] = useState(false);
@@ -214,8 +223,9 @@ const App: React.FC = () => {
 
   const handleSocialLogin = async (provider: 'google' | 'facebook') => {
     try {
-      const targetProvider = provider === 'google' ? googleProvider : facebookProvider;
-      const result = await signInWithPopup(auth, targetProvider);
+      const result = provider === 'google'
+        ? await signInWithGoogle()
+        : await signInWithPopup(auth, facebookProvider);
       if (result.user) {
         await syncUserToFirestore(result.user);
         setIsAuthMenuOpen(false);
@@ -271,6 +281,89 @@ const App: React.FC = () => {
   };
 
   const handleLogout = () => signOut(auth);
+
+  const handleEmailAuth = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthError("");
+    setAuthInfo("");
+    if (!authEmail.trim() || !authPassword.trim()) {
+      setAuthError("Vui lòng nhập email và mật khẩu.");
+      return;
+    }
+
+    try {
+      if (authMode === 'register') {
+        const credential = await createUserWithEmailAndPassword(auth, authEmail.trim(), authPassword);
+        if (authDisplayName.trim()) {
+          await updateProfile(credential.user, { displayName: authDisplayName.trim() });
+        }
+        await syncUserToFirestore(
+          auth.currentUser || credential.user,
+          { displayName: authDisplayName.trim() || credential.user.displayName || 'IVS Member' }
+        );
+        if (!credential.user.emailVerified) {
+          await sendEmailVerification(credential.user);
+          setAuthInfo("Đã gửi email xác thực. Vui lòng kiểm tra hộp thư.");
+        }
+      } else {
+        const credential = await signInWithEmailAndPassword(auth, authEmail.trim(), authPassword);
+        await syncUserToFirestore(credential.user);
+        if (!credential.user.emailVerified) {
+          setAuthInfo("Tài khoản chưa xác thực email. Bạn vẫn có thể dùng app, nhưng nên xác thực để bảo mật hơn.");
+        }
+      }
+
+      setIsAuthMenuOpen(false);
+      setAuthEmail("");
+      setAuthPassword("");
+      setAuthDisplayName("");
+      setActiveTab('dashboard');
+    } catch (error: any) {
+      const code = error?.code || '';
+      if (code === 'auth/email-already-in-use') {
+        setAuthError('Email này đã được đăng ký.');
+      } else if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+        setAuthError('Email hoặc mật khẩu không đúng.');
+      } else if (code === 'auth/weak-password') {
+        setAuthError('Mật khẩu phải có ít nhất 6 ký tự.');
+      } else if (code === 'auth/operation-not-allowed') {
+        setAuthError('Email/Password chưa được bật trong Firebase Console.');
+      } else {
+        setAuthError(error?.message || 'Đăng nhập thất bại.');
+      }
+    }
+  };
+
+  const handlePasswordReset = async () => {
+    setAuthError("");
+    setAuthInfo("");
+    if (!authEmail.trim()) {
+      setAuthError("Nhập email trước khi yêu cầu đặt lại mật khẩu.");
+      return;
+    }
+    try {
+      await sendPasswordResetEmail(auth, authEmail.trim());
+      setAuthInfo("Đã gửi email đặt lại mật khẩu.");
+    } catch (error: any) {
+      setAuthError(error?.message || "Không thể gửi email đặt lại mật khẩu.");
+    }
+  };
+
+  const handleResendVerification = async () => {
+    setAuthError("");
+    setAuthInfo("");
+    const user = auth.currentUser;
+    if (!user) {
+      setAuthError("Bạn cần đăng nhập để gửi lại email xác thực.");
+      return;
+    }
+    try {
+      await sendEmailVerification(user);
+      setAuthInfo("Đã gửi lại email xác thực.");
+    } catch (error: any) {
+      setAuthError(error?.message || "Không thể gửi lại email xác thực.");
+    }
+  };
 
   const handleToggleTask = (id: string) => {
     setTasks(prev => prev.map(t => t.id === id ? { ...t, completed: !t.completed } : t));
@@ -347,7 +440,7 @@ const App: React.FC = () => {
 
   return (
     <ErrorBoundary>
-      <div className="min-h-screen bg-[#020617] text-slate-100 flex flex-col lg:flex-row font-sans pb-20 lg:pb-0">
+      <div className="min-h-screen text-slate-100 flex flex-col lg:flex-row font-sans pb-20 lg:pb-0 relative overflow-hidden">
       <style>{`
         @keyframes completion-pop {
           0% { transform: scale(0.6) translateZ(0); opacity: 0; }
@@ -380,13 +473,17 @@ const App: React.FC = () => {
         }
       `}</style>
       
+      <div className="pointer-events-none absolute inset-0 mesh opacity-60" />
+      <div className="pointer-events-none absolute -top-24 left-1/2 h-80 w-80 -translate-x-1/2 rounded-full bg-orange-500/10 blur-3xl" />
+      <div className="pointer-events-none absolute bottom-0 right-0 h-96 w-96 rounded-full bg-sky-500/10 blur-3xl" />
+
       {/* Sidebar Navigation */}
-      <aside className="w-64 border-r border-white/5 bg-[#020617] hidden lg:flex flex-col sticky top-0 h-screen">
+      <aside className="w-72 border-r border-white/10 bg-slate-950/70 hidden lg:flex flex-col sticky top-0 h-screen backdrop-blur-2xl relative z-10">
         <div className="p-8 flex items-center gap-3">
-          <div className="bg-orange-500 p-2.5 rounded-xl"><Globe className="text-black w-5 h-5" /></div>
+          <div className="bg-gradient-to-br from-orange-400 to-sky-400 p-2.5 rounded-2xl shadow-lg shadow-orange-500/20"><Globe className="text-slate-950 w-5 h-5" /></div>
           <div>
-            <h1 className="text-lg font-black tracking-tighter uppercase italic leading-none">IVS</h1>
-            <p className="text-[8px] font-black text-slate-500 tracking-[0.2em]">LEARNING.TOP</p>
+            <h1 className="text-lg font-black tracking-[0.18em] uppercase leading-none">IVS</h1>
+            <p className="text-[9px] font-semibold text-slate-400 tracking-[0.32em]">LEARNING.TOP</p>
           </div>
         </div>
         <nav className="flex-1 px-4 space-y-1.5 mt-6">
@@ -396,8 +493,8 @@ const App: React.FC = () => {
               onClick={() => setActiveTab(tab.id as ViewTab)}
               className={`w-full flex items-center gap-3 px-5 py-3.5 rounded-2xl text-sm font-bold transition-all ${
                 activeTab === tab.id 
-                ? 'bg-orange-500/10 text-orange-500 border border-orange-500/20' 
-                : 'text-slate-500 hover:text-slate-100 hover:bg-slate-800/30'
+                ? 'bg-white/8 text-white border border-orange-400/20 shadow-lg shadow-orange-500/10' 
+                : 'text-slate-400 hover:text-white hover:bg-white/5'
               }`}
             >
               <tab.icon size={18} />
@@ -407,85 +504,63 @@ const App: React.FC = () => {
         </nav>
       </aside>
 
-      <main className="flex-1 flex flex-col">
+      <main className="flex-1 flex flex-col relative z-10">
         {/* Header */}
-        <header className="h-20 border-b border-white/5 bg-[#020617]/80 backdrop-blur-2xl flex items-center justify-between px-6 md:px-10 sticky top-0 z-40">
+        <header className="h-20 border-b border-white/10 bg-slate-950/55 backdrop-blur-2xl flex items-center justify-between px-6 md:px-10 sticky top-0 z-40">
           <div className="flex items-center gap-4 lg:hidden">
-            <Globe className="text-orange-500 w-6 h-6" />
-            <h1 className="text-sm font-black tracking-tighter uppercase italic">IVS</h1>
+            <Globe className="text-orange-400 w-6 h-6" />
+            <h1 className="text-sm font-black tracking-[0.18em] uppercase">IVS</h1>
           </div>
           <div className="hidden md:flex items-center gap-2">
             <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></div>
-            <h2 className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-400">{activeTab} system online</h2>
+            <h2 className="text-[10px] font-semibold uppercase tracking-[0.42em] text-slate-400">{activeTab} system online</h2>
           </div>
           <div className="flex items-center gap-4">
             <button onClick={() => setIsAivyOpen(!isAivyOpen)} className="bg-slate-800/50 p-2.5 rounded-2xl relative border border-white/5 group">
               <MessageSquare size={18} className="text-orange-400 group-hover:scale-110 transition-transform" />
             </button>
-            <div className="relative" ref={authMenuRef}>
-              {currentUser ? (
-                <button onClick={() => setIsAuthMenuOpen(!isAuthMenuOpen)} className="flex items-center gap-3 bg-slate-900/80 border border-white/10 pl-2 pr-4 py-1.5 rounded-2xl hover:bg-slate-800 transition-all">
-                  <OptimizedImage 
-                    src={currentUser.photoURL || '/images/team/default-avatar.png'} 
-                    alt="avatar" 
-                    className="w-8 h-8 rounded-xl bg-orange-500 object-cover" 
-                    width={32}
-                    height={32}
-                  />
-                  <div className="text-left hidden sm:block">
-                    <p className="text-[10px] font-black text-slate-100 uppercase truncate max-w-[80px]">{currentUser.displayName}</p>
-                    <p className="text-[8px] font-bold text-orange-500 uppercase">{currentUser.role}</p>
-                  </div>
-                  <ChevronDown size={14} className="text-slate-500" />
-                </button>
-              ) : (
-                <button onClick={() => setIsAuthMenuOpen(!isAuthMenuOpen)} className="flex items-center gap-2 bg-white text-black px-5 py-2.5 rounded-2xl text-xs font-black uppercase tracking-tight hover:bg-slate-200 transition-all">
-                  <LogIn size={16} /> Sign In
-                </button>
-              )}
-              {isAuthMenuOpen && (
-                <div className="absolute right-0 mt-3 w-64 bg-slate-900 border border-white/10 rounded-[2rem] shadow-2xl p-5 animate-in fade-in zoom-in-95 duration-200">
-                  {currentUser ? (
-                    <div className="space-y-3 pt-2">
-                      <button onClick={() => { setActiveTab('settings'); setIsAuthMenuOpen(false); }} className="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-slate-800 text-sm font-bold transition-all text-slate-300">
-                        <UserIcon size={18} /> Profile & Settings
-                      </button>
-                      <button onClick={handleLogout} className="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-rose-500/10 text-rose-500 text-sm font-bold transition-all">
-                        <LogOut size={18} /> Terminate
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="space-y-4 pt-2">
-                      <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 text-center">Establish Link</p>
-                      <button onClick={() => handleSocialLogin('google')} className="w-full flex items-center gap-3 px-4 py-4 bg-white text-black rounded-xl text-xs font-black uppercase hover:opacity-90">
-                        <Globe size={16} /> Google Account
-                      </button>
-                      <button onClick={() => handleSocialLogin('facebook')} className="w-full flex items-center gap-3 px-4 py-4 bg-[#1877F2] text-white rounded-xl text-xs font-black uppercase hover:opacity-90">
-                        <Facebook size={16} /> Facebook Account
-                      </button>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
+            <AuthMenu
+              currentUser={currentUser}
+              isOpen={isAuthMenuOpen}
+              authMode={authMode}
+              authEmail={authEmail}
+              authPassword={authPassword}
+              authDisplayName={authDisplayName}
+              authError={authError}
+              authInfo={authInfo}
+              onClose={() => setIsAuthMenuOpen(false)}
+              onToggleOpen={() => setIsAuthMenuOpen(!isAuthMenuOpen)}
+              onModeChange={setAuthMode}
+              onEmailChange={setAuthEmail}
+              onPasswordChange={setAuthPassword}
+              onDisplayNameChange={setAuthDisplayName}
+              onSubmit={handleEmailAuth}
+              onPasswordReset={handlePasswordReset}
+              onResendVerification={handleResendVerification}
+              onGoogle={() => handleSocialLogin('google')}
+              onFacebook={() => handleSocialLogin('facebook')}
+              onProfile={() => { setActiveTab('settings'); setIsAuthMenuOpen(false); }}
+              onLogout={handleLogout}
+            />
           </div>
         </header>
 
-        <div className="p-6 md:p-12 max-w-7xl mx-auto w-full">
+        <div className="p-6 md:p-12 max-w-7xl mx-auto w-full relative z-10">
           {activeTab === 'dashboard' && (
             <div className="space-y-12 animate-in fade-in slide-in-from-bottom-6 duration-700">
               {/* Main Banner */}
-              <div className="bg-gradient-to-br from-slate-900 to-black border border-white/5 p-8 md:p-14 rounded-[3rem] relative overflow-hidden shadow-2xl">
-                <div className="absolute top-0 right-0 w-64 h-64 bg-orange-500/10 blur-[100px] rounded-full"></div>
+              <div className="bg-white/5 border border-white/10 p-8 md:p-14 rounded-[2.5rem] relative overflow-hidden shadow-2xl">
+                <div className="absolute top-0 right-0 w-72 h-72 bg-orange-500/10 blur-[110px] rounded-full"></div>
+                <div className="absolute bottom-0 left-0 w-72 h-72 bg-sky-500/10 blur-[110px] rounded-full"></div>
                 <div className="relative z-10">
-                  <p className="text-[10px] font-black text-slate-500 uppercase tracking-[0.5em] mb-4">IVS Learning Core Node</p>
-                  <h3 className="text-4xl md:text-7xl font-black italic tracking-tighter text-white leading-[0.85] mb-6">
-                    HỆ SINH THÁI <span className="text-orange-500">TRI THỨC</span> <br/> TƯƠNG LAI
+                  <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-[0.52em] mb-4">IVS Learning Core Node</p>
+                  <h3 className="text-4xl md:text-7xl font-black tracking-tight text-white leading-[0.88] mb-6 max-w-4xl">
+                    HỆ SINH THÁI <span className="text-orange-400">TRI THỨC</span> <br/> CHO TƯƠNG LAI
                   </h3>
                   <div className="flex flex-wrap items-center gap-4 mt-8">
-                     <div className="bg-white/5 border border-white/10 px-6 py-3 rounded-2xl backdrop-blur-md">
-                        <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">Tiến độ cá nhân</p>
-                        <p className="text-lg font-black text-white italic">{progressPercent}% Hoàn thành</p>
+                     <div className="bg-slate-950/40 border border-white/10 px-6 py-3 rounded-2xl backdrop-blur-md">
+                        <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest mb-1">Tiến độ cá nhân</p>
+                        <p className="text-lg font-black text-white">{progressPercent}% hoàn thành</p>
                      </div>
                   </div>
                 </div>
@@ -495,10 +570,10 @@ const App: React.FC = () => {
               <div className="space-y-8">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div>
-                    <h4 className="text-xl md:text-2xl font-black italic uppercase tracking-tighter text-white">Chương trình đào tạo</h4>
-                    <p className="text-slate-500 text-xs font-bold uppercase tracking-widest">Khám phá các lộ trình chuyên sâu</p>
+                    <h4 className="text-xl md:text-2xl font-black uppercase tracking-tight text-white">Chương trình đào tạo</h4>
+                    <p className="text-slate-400 text-xs font-semibold uppercase tracking-[0.32em]">Khám phá các lộ trình chuyên sâu</p>
                   </div>
-                  <button onClick={() => setActiveTab('explore')} className="flex items-center gap-2 text-[10px] font-black uppercase text-orange-500 hover:text-orange-400 transition-colors">
+                  <button onClick={() => setActiveTab('explore')} className="flex items-center gap-2 text-[10px] font-semibold uppercase text-orange-400 hover:text-orange-300 transition-colors tracking-[0.24em]">
                     Xem tất cả <Rocket size={14} />
                   </button>
                 </div>
@@ -508,15 +583,15 @@ const App: React.FC = () => {
                     <div
                       key={node.id}
                       onClick={() => setActiveTab('explore')}
-                      className={`group cursor-pointer bg-gradient-to-br ${node.color} border border-white/5 p-8 rounded-[2.5rem] transition-all hover-translate-y-transition ${node.borderColor} node-glow`}
+                      className={`group cursor-pointer bg-gradient-to-br ${node.color} border border-white/10 p-8 rounded-[2rem] transition-all hover-translate-y-transition ${node.borderColor} node-glow backdrop-blur-sm`}
                     >
                       <div className={`${node.accent} mb-6 transition-transform group-hover:scale-110 duration-500`}>
                         {node.icon}
                       </div>
-                      <h5 className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] mb-1">{node.subtitle}</h5>
-                      <h3 className="text-2xl font-black italic uppercase tracking-tighter text-white mb-4">{node.title}</h3>
-                      <p className="text-xs text-slate-400 font-medium leading-relaxed mb-6">{node.desc}</p>
-                      <div className="flex items-center gap-2 text-[9px] font-black uppercase tracking-widest text-slate-100 opacity-60 group-hover:opacity-100 transition-opacity">
+                      <h5 className="text-[10px] font-semibold text-slate-400 uppercase tracking-[0.32em] mb-1">{node.subtitle}</h5>
+                      <h3 className="text-2xl font-black uppercase tracking-tight text-white mb-4">{node.title}</h3>
+                      <p className="text-xs text-slate-300/80 font-medium leading-relaxed mb-6">{node.desc}</p>
+                      <div className="flex items-center gap-2 text-[9px] font-semibold uppercase tracking-[0.26em] text-slate-100 opacity-70 group-hover:opacity-100 transition-opacity">
                         Explore Node <ChevronUp className="rotate-90" size={12} />
                       </div>
                     </div>
@@ -526,17 +601,17 @@ const App: React.FC = () => {
 
               {/* Action Grid */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-8">
-                <div className="bg-slate-900/30 border border-white/5 p-8 rounded-[2.5rem] backdrop-blur-md relative group overflow-hidden">
-                  <h3 className="text-sm md:text-base font-black mb-8 flex items-center gap-3 uppercase tracking-widest"><Zap size={20} className="text-orange-500" /> AI Roadmapper</h3>
+                <div className="bg-white/5 border border-white/10 p-8 rounded-[2rem] backdrop-blur-md relative group overflow-hidden">
+                  <h3 className="text-sm md:text-base font-black mb-8 flex items-center gap-3 uppercase tracking-[0.28em]"><Zap size={20} className="text-orange-400" /> AI Roadmapper</h3>
                   <form onSubmit={(e) => { e.preventDefault(); handleGenerate(); }} className="space-y-5">
-                    <input type="text" value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="Nhập từ khóa (ví dụ: AI, React)..." className="w-full bg-slate-950/50 border border-white/10 rounded-2xl py-5 px-8 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/30 font-bold transition-all" />
-                    <button onClick={handleGenerate} disabled={generating} className="w-full bg-orange-500 hover:bg-orange-400 disabled:opacity-50 text-black font-black py-5 rounded-2xl flex items-center justify-center gap-3 uppercase text-sm transition-all shadow-xl shadow-orange-500/10">
+                    <input type="text" value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="Nhập từ khóa (ví dụ: AI, React)..." className="w-full bg-slate-950/55 border border-white/10 rounded-2xl py-5 px-8 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400/30 font-semibold transition-all placeholder:text-slate-500" />
+                    <button onClick={handleGenerate} disabled={generating} className="w-full bg-gradient-to-r from-orange-400 to-sky-400 hover:opacity-95 disabled:opacity-50 text-slate-950 font-black py-5 rounded-2xl flex items-center justify-center gap-3 uppercase text-sm transition-all shadow-xl shadow-orange-500/10">
                       {generating ? <RefreshCcw size={20} className="animate-spin" /> : <Sparkles size={20} />}
                       {generating ? "Initializing..." : "Run Protocol"}
                     </button>
                   </form>
-                  {!currentUser && <div className="absolute inset-0 bg-slate-950/60 backdrop-blur-[2px] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                    <button onClick={() => setIsAuthMenuOpen(true)} className="bg-white text-black px-6 py-3 rounded-xl font-black text-[10px] tracking-widest uppercase">Identity Link Required</button>
+                  {!currentUser && <div className="absolute inset-0 bg-slate-950/70 backdrop-blur-[2px] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                    <button onClick={() => setIsAuthMenuOpen(true)} className="bg-white text-black px-6 py-3 rounded-xl font-black text-[10px] tracking-[0.24em] uppercase">Identity Link Required</button>
                   </div>}
                 </div>
                 <Suspense fallback={
@@ -635,9 +710,14 @@ const App: React.FC = () => {
                     </div>
                     <div className="pb-2">
                       <h2 className="text-2xl font-black italic uppercase tracking-tighter text-white">{currentUser.displayName}</h2>
-                      <p className="text-[10px] font-black text-orange-500 uppercase tracking-widest flex items-center gap-2">
-                        <Fingerprint size={12} /> Access Tier: {currentUser.role}
-                      </p>
+                      <div className="mt-2 flex flex-wrap items-center gap-2">
+                        <p className="text-[10px] font-black text-orange-500 uppercase tracking-widest flex items-center gap-2">
+                          <Fingerprint size={12} /> Access Tier: {currentUser.role}
+                        </p>
+                        <span className={`text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-lg ${auth.currentUser?.emailVerified ? 'bg-emerald-500/15 text-emerald-400' : 'bg-amber-500/15 text-amber-300'}`}>
+                          {auth.currentUser?.emailVerified ? 'Email verified' : 'Email not verified'}
+                        </span>
+                      </div>
                     </div>
                   </div>
                   <div className="ml-auto pb-2">
@@ -666,7 +746,15 @@ const App: React.FC = () => {
                         </div>
                         <div className="grid gap-2">
                           <label className="text-[10px] font-bold text-slate-500 uppercase ml-1">Avatar Terminal (URL)</label>
-                          <input type="text" defaultValue={currentUser.photoURL} onBlur={(e) => handleUpdateProfile({ photoURL: e.target.value })} placeholder="https://..." className="w-full bg-slate-950/50 border border-white/5 rounded-2xl px-5 py-4 text-sm font-bold focus:ring-1 focus:ring-orange-500/50 outline-none transition-all" />
+                          <input type="text" defaultValue={currentUser.photoURL || ''} onBlur={(e) => handleUpdateProfile({ photoURL: e.target.value })} placeholder="https://..." className="w-full bg-slate-950/50 border border-white/5 rounded-2xl px-5 py-4 text-sm font-bold focus:ring-1 focus:ring-orange-500/50 outline-none transition-all" />
+                        </div>
+                        <div className="grid gap-2">
+                          <label className="text-[10px] font-bold text-slate-500 uppercase ml-1">Phone Number</label>
+                          <input type="tel" defaultValue={currentUser.phoneNumber || ''} onBlur={(e) => handleUpdateProfile({ phoneNumber: e.target.value })} placeholder="+84..." className="w-full bg-slate-950/50 border border-white/5 rounded-2xl px-5 py-4 text-sm font-bold focus:ring-1 focus:ring-orange-500/50 outline-none transition-all" />
+                        </div>
+                        <div className="grid gap-2">
+                          <label className="text-[10px] font-bold text-slate-500 uppercase ml-1">Bio</label>
+                          <textarea defaultValue={currentUser.bio || ''} onBlur={(e) => handleUpdateProfile({ bio: e.target.value })} rows={4} placeholder="Giới thiệu ngắn về bạn..." className="w-full bg-slate-950/50 border border-white/5 rounded-2xl px-5 py-4 text-sm font-bold focus:ring-1 focus:ring-orange-500/50 outline-none transition-all resize-none" />
                         </div>
                       </div>
                     </div>
@@ -679,6 +767,23 @@ const App: React.FC = () => {
                         <p className="text-[11px] text-slate-400 font-medium leading-relaxed uppercase tracking-tight">
                            Hồ sơ của bạn được mã hóa và lưu trữ tại nút IVS (Firestore). Phân quyền tự động áp dụng trên toàn bộ hệ sinh thái IVS.
                         </p>
+                     </div>
+                     <div className="p-8 bg-slate-950/40 border border-white/5 rounded-[2.5rem] space-y-4">
+                        <h4 className="text-sm font-black uppercase tracking-[0.2em] text-slate-300">Account Summary</h4>
+                        <div className="grid gap-3 text-sm">
+                          <div className="flex items-center justify-between rounded-2xl bg-white/5 px-4 py-3">
+                            <span className="text-slate-400">Email</span>
+                            <span className="font-semibold text-white break-all text-right">{currentUser.email}</span>
+                          </div>
+                          <div className="flex items-center justify-between rounded-2xl bg-white/5 px-4 py-3">
+                            <span className="text-slate-400">Provider</span>
+                            <span className="font-semibold text-white">{currentUser.linkedProviders?.join(', ') || 'email/password'}</span>
+                          </div>
+                          <div className="flex items-center justify-between rounded-2xl bg-white/5 px-4 py-3">
+                            <span className="text-slate-400">Notifications</span>
+                            <span className="font-semibold text-white">{currentUser.preferences?.notifications ? 'On' : 'Off'}</span>
+                          </div>
+                        </div>
                      </div>
                   </div>
                 </div>
