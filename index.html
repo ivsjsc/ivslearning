@@ -1,51 +1,870 @@
-
 <!DOCTYPE html>
-<html lang="vi">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>IVS Learning | Top-Tier EdTech Ecosystem</title>
-    <!-- NOTE: For production deployment, install Tailwind CSS locally instead of using CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-    <style>
-      body {
-        font-family: 'Be Vietnam Pro', sans-serif;
-        background-color: #020617;
-      }
-      .font-mono {
-        font-family: 'JetBrains Mono', monospace;
-      }
-      ::-webkit-scrollbar {
-        width: 6px;
-      }
-      ::-webkit-scrollbar-track {
-        background: #020617;
-      }
-      ::-webkit-scrollbar-thumb {
-        background: #1e293b;
-        border-radius: 10px;
-      }
-      ::-webkit-scrollbar-thumb:hover {
-        background: #334155;
-      }
-    </style>
-  <script type="importmap">
-{
-  "imports": {
-    "lucide-react": "https://esm.sh/lucide-react@^0.562.0",
-    "@google/genai": "https://esm.sh/@google/genai@^1.34.0",
-    "react/": "https://esm.sh/react@^19.2.3/",
-    "react": "https://esm.sh/react@^19.2.3",
-    "recharts": "https://esm.sh/recharts@^3.6.0",
-    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
-    "firebase/": "https://esm.sh/firebase@^12.7.0/"
+<html lang="vi" class="scroll-smooth">
+<head>
+<!-- Playables SDK -->
+<script>// Playables SDK v1.0.0
+// Game lifecycle bridge: rAF-based game-ready detection + event communication
+(function() {
+  'use strict';
+
+  var HANDLER_NAME = 'playablesGameEventHandler';
+  var ANDROID_BRIDGE_NAME = '_MetaPlayablesBridge';
+  var RAF_FRAME_THRESHOLD = 3;
+
+  var gameReadySent = false;
+  var firstInteractionSent = false;
+  var errorSent = false;
+  var frameCount = 0;
+  var originalRAF = window.requestAnimationFrame;
+
+  // --- Transport Layer ---
+
+  function hasIOSBridge() {
+    return !!(window.webkit &&
+              window.webkit.messageHandlers &&
+              window.webkit.messageHandlers[HANDLER_NAME]);
   }
-}
-</script>
+
+  function hasAndroidBridge() {
+    return !!(window[ANDROID_BRIDGE_NAME] &&
+              typeof window[ANDROID_BRIDGE_NAME].postEvent === 'function');
+  }
+
+  function isInIframe() {
+    return !!(window.parent && window.parent !== window);
+  }
+
+  function sendEvent(eventName, payload) {
+    var message = {
+      type: eventName,
+      payload: payload || {},
+      timestamp: Date.now()
+    };
+
+    if (hasIOSBridge()) {
+      try {
+        window.webkit.messageHandlers[HANDLER_NAME].postMessage(message);
+      } catch (e) { /* ignore */ }
+      return;
+    }
+
+    if (hasAndroidBridge()) {
+    try {
+      var p = payload || {};
+      p.__secureToken = window.__fbAndroidBridgeAuthToken || '';
+      window[ANDROID_BRIDGE_NAME].postEvent(
+        eventName,
+        JSON.stringify(p)
+      );
+    } catch (e) { /* ignore */ }
+    return;
+  }
+
+    if (isInIframe()) {
+      try {
+        window.parent.postMessage(message, '*');
+      } catch (e) { /* ignore */ }
+      return;
+    }
+  }
+
+  // --- rAF Game-Ready Detection ---
+
+  function onFrame() {
+    if (gameReadySent) return;
+
+    frameCount++;
+    if (frameCount >= RAF_FRAME_THRESHOLD) {
+      gameReadySent = true;
+      sendEvent('game_ready', {
+        frame_count: frameCount,
+        detected_at: Date.now()
+      });
+      return;
+    }
+
+    originalRAF.call(window, onFrame);
+  }
+
+  if (originalRAF) {
+    window.requestAnimationFrame = function(callback) {
+      if (!gameReadySent) {
+        return originalRAF.call(window, function(timestamp) {
+          frameCount++;
+          if (frameCount >= RAF_FRAME_THRESHOLD && !gameReadySent) {
+            gameReadySent = true;
+            sendEvent('game_ready', {
+              frame_count: frameCount,
+              detected_at: Date.now()
+            });
+          }
+          callback(timestamp);
+        });
+      }
+      return originalRAF.call(window, callback);
+    };
+  }
+
+  // --- First User Interaction Detection ---
+
+  function setupFirstInteractionDetection() {
+    var events = ['touchstart', 'mousedown', 'keydown'];
+
+    function onFirstInteraction() {
+      if (firstInteractionSent) return;
+      firstInteractionSent = true;
+      sendEvent('user_interaction_start', null);
+
+      for (var i = 0; i < events.length; i++) {
+        document.removeEventListener(events[i], onFirstInteraction, true);
+      }
+    }
+
+    for (var i = 0; i < events.length; i++) {
+      document.addEventListener(events[i], onFirstInteraction, true);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setupFirstInteractionDetection);
+  } else {
+    setupFirstInteractionDetection();
+  }
+
+  // --- Auto Error Capture ---
+
+  window.addEventListener('error', function(event) {
+    if (errorSent) return;
+    errorSent = true;
+    sendEvent('error', {
+      message: event.message || 'Unknown error',
+      source: event.filename || '',
+      lineno: event.lineno || 0,
+      colno: event.colno || 0,
+      auto_captured: true
+    });
+  });
+
+  window.addEventListener('unhandledrejection', function(event) {
+    if (errorSent) return;
+    errorSent = true;
+    var reason = event.reason;
+    sendEvent('error', {
+      message: (reason instanceof Error) ? reason.message : String(reason),
+      type: 'unhandled_promise_rejection',
+      auto_captured: true
+    });
+  });
+
+  // --- Public API ---
+
+  window.playablesSDK = {
+    complete: function(score) {
+      sendEvent('game_ended', {
+        score: score,
+        completed: true
+      });
+    },
+
+    error: function(message) {
+      if (errorSent) return;
+      errorSent = true;
+      sendEvent('error', {
+        message: message || 'Unknown error',
+        auto_captured: false
+      });
+    },
+
+    sendEvent: function(eventName, payload) {
+      if (!eventName || typeof eventName !== 'string') return;
+      sendEvent(eventName, payload);
+    }
+  };
+
+  // Kick off rAF detection in case no game code calls rAF immediately
+  if (originalRAF) {
+    originalRAF.call(window, onFrame);
+  }
+})();</script>
+<script>window.Intl=window.Intl||{};Intl.t=function(s){return(Intl._locale&&Intl._locale[s])||s;};</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IVSLearning — Nền tảng học tập suốt đời với AI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: 'class' }</script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    .glass { backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); background: rgba(255,255,255,0.65); border: 1px solid rgba(255,255,255,0.4); }
+    .dark .glass { background: rgba(15,23,42,0.55); border: 1px solid rgba(148,163,184,0.12); }
+    .glass-strong { backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); background: rgba(255,255,255,0.8); }
+    .dark .glass-strong { background: rgba(2,6,23,0.8); }
+    .gradient-bg { background: linear-gradient(135deg, #2563eb 0%, #7c3aed 50%, #5b21b6 100%); }
+    .gradient-text { background: linear-gradient(90deg, #2563eb, #8b5cf6, #7c3aed); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    .mesh { background-image: radial-gradient(at 15% 20%, rgba(99,102,241,0.25) 0px, transparent 50%), radial-gradient(at 85% 15%, rgba(139,92,246,0.25) 0px, transparent 50%), radial-gradient(at 50% 85%, rgba(59,130,246,0.2) 0px, transparent 55%); }
+    .shadow-soft { box-shadow: 0 10px 30px -10px rgba(79,70,229,0.25), 0 4px 12px -4px rgba(79,70,229,0.15); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
 </head>
-  <body>
-    <div id="root"></div>
-  <script type="module" src="/index.tsx"></script>
+<body class="bg-[#f6f7fb] dark:bg-[#070b16] text-slate-800 dark:text-slate-100 antialiased transition-colors duration-300">
+  <!-- LANDING -->
+  <div id="landing" class="">
+    <nav class="fixed top-0 w-full z-40 glass">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[68px] flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-2xl gradient-bg flex items-center justify-center text-white font-extrabold shadow-soft">IVS</div>
+          <span class="text-[22px] font-extrabold tracking-tight">IVS<span class="gradient-text">Learning</span></span>
+        </div>
+        <div class="hidden md:flex items-center gap-8 text-[14px] font-medium text-slate-600 dark:text-slate-300">
+          <a href="#home" class="hover:text-violet-600 transition">Trang chủ</a>
+          <a href="#features" class="hover:text-violet-600 transition">Khóa học</a>
+          <a href="#ai" class="hover:text-violet-600 transition">AI Tutor</a>
+          <a href="#partners" class="hover:text-violet-600 transition">Đối tác</a>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="themeToggle" aria-label="Đổi giao diện" class="w-9 h-9 flex items-center justify-center rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition">
+            <span class="text-lg">🌗</span>
+          </button>
+          <button onclick="openAuth('login')" class="hidden sm:inline-flex px-4 h-9 items-center rounded-xl text-sm font-semibold hover:bg-black/5 dark:hover:bg-white/10">Đăng nhập</button>
+          <button onclick="openAuth('register')" class="px-4 h-9 inline-flex items-center rounded-xl gradient-bg text-white text-sm font-semibold shadow-soft hover:opacity-[0.96] active:opacity-90">Bắt đầu miễn phí</button>
+        </div>
+      </div>
+    </nav>
+
+    <header id="home" class="relative pt-28 pb-16 md:pt-40 md:pb-24 overflow-hidden mesh">
+      <div class="max-w-7xl mx-auto px-6 lg:px-8 grid lg:grid-cols-2 gap-12 items-center">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full glass text-xs font-medium mb-5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            Học tập suốt đời • Cá nhân hóa bằng AI
+          </div>
+          <h1 class="text-[38px] leading-[1.1] sm:text-5xl lg:text-[60px] font-extrabold tracking-tight">
+            Nền tảng học tập suốt đời với <span class="gradient-text">AI tiên tiến</span>
+          </h1>
+          <p class="mt-5 text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-xl">
+            Kho tài nguyên đa dạng, lộ trình cá nhân hóa, cộng đồng học viên toàn cầu
+          </p>
+          <div class="mt-8 flex flex-col sm:flex-row gap-3">
+            <button onclick="openAuth('register')" class="h-12 px-6 rounded-2xl gradient-bg text-white font-semibold shadow-soft">Bắt đầu miễn phí</button>
+            <button onclick="openAuth('login')" class="h-12 px-6 rounded-2xl glass font-semibold hover:bg-white/80 dark:hover:bg-white/10">Đăng nhập</button>
+          </div>
+          <div class="mt-8 flex items-center gap-6 text-sm text-slate-500 dark:text-slate-400">
+            <div class="flex -space-x-2">
+              <img class="w-8 h-8 rounded-full ring-2 ring-white dark:ring-slate-900" src="https://i.pravatar.cc/32?img=1" alt="">
+              <img class="w-8 h-8 rounded-full ring-2 ring-white dark:ring-slate-900" src="https://i.pravatar.cc/32?img=2" alt="">
+              <img class="w-8 h-8 rounded-full ring-2 ring-white dark:ring-slate-900" src="https://i.pravatar.cc/32?img=3" alt="">
+            </div>
+            <span>128.000+ học viên tin tưởng</span>
+          </div>
+        </div>
+        <div class="relative">
+          <div class="relative mx-auto w-full max-w-[560px] aspect-[4/3] rounded-[32px] glass-strong shadow-soft overflow-hidden">
+            <div class="absolute inset-0 gradient-bg opacity-10"></div>
+            <div class="relative p-6 h-full flex flex-col">
+              <div class="flex items-center justify-between">
+                <div class="text-sm font-semibold opacity-70">IVSLearning • AI Tutor</div>
+                <div class="text-xs px-2 py-1 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">Đang hoạt động</div>
+              </div>
+              <div class="mt-6 grid grid-cols-3 gap-3">
+                <div class="rounded-2xl p-4 glass">
+                  <div class="text-2xl font-extrabold">92%</div>
+                  <div class="text-xs opacity-70 mt-1">Hoàn thành</div>
+                </div>
+                <div class="rounded-2xl p-4 glass">
+                  <div class="text-2xl font-extrabold">4.8/5</div>
+                  <div class="text-xs opacity-70 mt-1">Hài lòng</div>
+                </div>
+                <div class="rounded-2xl p-4 glass">
+                  <div class="text-2xl font-extrabold">24/7</div>
+                  <div class="text-xs opacity-70 mt-1">AI hỗ trợ</div>
+                </div>
+              <div class="mt-6 flex-1 rounded-2xl glass p-4 overflow-hidden">
+                <div class="text-xs font-semibold opacity-70 mb-2">Lộ trình gợi ý hôm nay</div>
+                <div class="space-y-2 text-sm">
+                  <div class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-violet-500"></span> Python cơ bản — Bài 7: Vòng lặp</div>
+                  <div class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span> Toán 12 — Đạo hàm nâng cao</div>
+                  <div class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-fuchsia-500"></span> IELTS — Writing Task 2</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="absolute -bottom-6 -left-6 w-28 h-28 rounded-3xl gradient-bg blur-2xl opacity-30"></div>
+          <div class="absolute -top-6 -right-6 w-28 h-28 rounded-3xl bg-cyan-400 blur-2xl opacity-30"></div>
+        </div>
+      </div>
+    </header>
+
+    <section id="features" class="py-16 md:py-24">
+      <div class="max-w-7xl mx-auto px-6 lg:px-8">
+        <div class="max-w-2xl">
+          <h2 class="text-3xl md:text-4xl font-extrabold tracking-tight">Mọi thứ bạn cần để học nhanh hơn</h2>
+          <p class="mt-3 text-slate-600 dark:text-slate-300">Thiết kế hiện đại, tập trung trải nghiệm — mạnh mẽ với AI.</p>
+        </div>
+        <div class="mt-10 grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div class="group rounded-[28px] glass p-6 hover:-translate-y-1 transition shadow-soft">
+            <div class="w-11 h-11 rounded-2xl gradient-bg text-white flex items-center justify-center shadow-soft">🤖</div>
+            <h3 class="mt-4 font-bold text-lg">AI Tutor & Grading</h3>
+            <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">Gia sư AI 24/7, chấm điểm tự động, phản hồi tức thì.</p>
+          </div>
+          <div class="group rounded-[28px] glass p-6 hover:-translate-y-1 transition shadow-soft">
+            <div class="w-11 h-11 rounded-2xl gradient-bg text-white flex items-center justify-center shadow-soft">📊</div>
+            <h3 class="mt-4 font-bold text-lg">Progress Analytics</h3>
+            <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">Theo dõi tiến độ, điểm mạnh/yếu, gợi ý lộ trình.</p>
+          </div>
+          <div class="group rounded-[28px] glass p-6 hover:-translate-y-1 transition shadow-soft">
+            <div class="w-11 h-11 rounded-2xl gradient-bg text-white flex items-center justify-center shadow-soft">📚</div>
+            <h3 class="mt-4 font-bold text-lg">Curriculum & Ebook</h3>
+            <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">Thư viện giáo trình, ebook tương tác, bài tập thực hành.</p>
+          </div>
+          <div class="group rounded-[28px] glass p-6 hover:-translate-y-1 transition shadow-soft">
+            <div class="w-11 h-11 rounded-2xl gradient-bg text-white flex items-center justify-center shadow-soft">👩‍🏫</div>
+            <h3 class="mt-4 font-bold text-lg">Teacher Management</h3>
+            <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">Quản lý lớp, tạo bài giảng, báo cáo tự động.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="partners" class="py-12">
+      <div class="max-w-7xl mx-auto px-6 lg:px-8">
+        <div class="rounded-[32px] glass p-8 md:p-12 flex flex-col md:flex-row items-center justify-between gap-6">
+          <div>
+            <h3 class="text-2xl md:text-3xl font-extrabold">Sẵn sàng bắt đầu hành trình học tập?</h3>
+            <p class="mt-2 text-slate-600 dark:text-slate-300">Tạo tài khoản miễn phí, cá nhân hóa lộ trình trong 60 giây.</p>
+          </div>
+          <div class="flex gap-3">
+            <button onclick="openAuth('register')" class="h-12 px-6 rounded-2xl gradient-bg text-white font-semibold shadow-soft">Bắt đầu miễn phí</button>
+            <button onclick="openAuth('login')" class="h-12 px-6 rounded-2xl glass font-semibold">Đăng nhập</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="py-10 text-center text-sm text-slate-500">© 2025 IVSLearning. Học tập suốt đời cùng AI.</footer>
+  </div>
+
+  <!-- APP -->
+  <div id="app" class="hidden min-h-screen">
+    <div class="sticky top-0 z-40 glass">
+      <div class="h-[68px] px-4 sm:px-6 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <button id="mobileSidebar" class="lg:hidden w-9 h-9 rounded-xl hover:bg-black/5 dark:hover:bg-white/10">☰</button>
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-2xl gradient-bg flex items-center justify-center text-white font-extrabold">IVS</div>
+            <span class="font-extrabold text-[18px]">IVS<span class="gradient-text">Learning</span></span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="hidden sm:flex items-center p-1 rounded-2xl bg-slate-900/5 dark:bg-white/10">
+            <button data-role-switch="student" class="roleSwitch px-3 h-8 rounded-xl text-sm font-semibold">Học viên</button>
+            <button data-role-switch="teacher" class="roleSwitch px-3 h-8 rounded-xl text-sm font-medium opacity-70 hover:opacity-100">Giáo viên</button>
+            <button data-role-switch="admin" class="roleSwitch px-3 h-8 rounded-xl text-sm font-medium opacity-70 hover:opacity-100">Đối tác</button>
+          </div>
+          <button id="appThemeToggle" class="w-9 h-9 rounded-xl hover:bg-black/5 dark:hover:bg-white/10">🌗</button>
+          <div class="flex items-center gap-2 pl-2">
+            <img id="avatar" src="https://i.pravatar.cc/40?img=5" class="w-8 h-8 rounded-full ring-2 ring-violet-500/30" alt="">
+            <div class="hidden sm:block leading-tight">
+              <div id="userName" class="text-sm font-semibold">Bạn</div>
+              <div id="userRoleLabel" class="text-[11px] opacity-70">Học viên</div>
+            </div>
+            <button onclick="logout()" class="ml-1 text-xs px-2.5 py-1.5 rounded-lg bg-slate-900/5 dark:bg-white/10 hover:bg-red-500/10 hover:text-red-600">Thoát</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-12 gap-6">
+      <!-- Sidebar -->
+      <aside id="sidebar" class="col-span-12 lg:col-span-3 xl:col-span-2">
+        <div class="lg:sticky lg:top-[88px] rounded-[28px] glass p-3">
+          <div id="side-student" class="space-y-1">
+            <button data-nav="overview" class="navBtn w-full text-left px-3.5 py-2.5 rounded-2xl bg-violet-600/10 text-violet-700 dark:text-violet-300 font-semibold">Tổng quan</button>
+            <button data-nav="path" class="navBtn w-full text-left px-3.5 py-2.5 rounded-2xl hover:bg-black/5 dark:hover:bg-white/5">Lộ trình của tôi</button>
+            <button data-nav="tutor" class="navBtn w-full text-left px-3.5 py-2.5 rounded-2xl hover:bg-black/5 dark:hover:bg-white/5">AI Tutor</button>
+            <button data-nav="assignments" class="navBtn w-full text-left px-3.5 py-2.5 rounded-2xl hover:bg-black/5 dark:hover:bg-white/5">Bài tập</button>
+            <button data-nav="progress" class="navBtn w-full text-left px-3.5 py-2.5 rounded-2xl hover:bg-black/5 dark:hover:bg-white/5">Tiến độ</button>
+            <button data-nav="community" class="navBtn w-full text-left px-3.5 py-2.5 rounded-2xl hover:bg-black/5 dark:hover:bg-white/5">Cộng đồng</button>
+          </div>
+          <div id="side-teacher" class="space-y-1 hidden">
+            <button class="w-full text-left px-3.5 py-2.5 rounded-2xl bg-violet-600/10 text-violet-700 dark:text-violet-300 font-semibold">Lớp học</button>
+            <button class="w-full text-left px-3.5 py-2.5 rounded-2xl hover:bg-black/5 dark:hover:bg-white/5">Tạo bài giảng</button>
+            <button class="w-full text-left px-3.5 py-2.5 rounded-2xl hover:bg-black/5 dark:hover:bg-white/5">Chấm điểm AI</button>
+            <button class="w-full text-left px-3.5 py-2.5 rounded-2xl hover:bg-black/5 dark:hover:bg-white/5">Quản lý học viên</button>
+            <button class="w-full text-left px-3.5 py-2.5 rounded-2xl hover:bg-black/5 dark:hover:bg-white/5">Báo cáo</button>
+          </div>
+          <div id="side-admin" class="space-y-1 hidden">
+            <button class="w-full text-left px-3.5 py-2.5 rounded-2xl bg-violet-600/10 text-violet-700 dark:text-violet-300 font-semibold">Tổng quan hệ thống</button>
+            <button class="w-full text-left px-3.5 py-2.5 rounded-2xl hover:bg-black/5 dark:hover:bg-white/5">Quản lý người dùng</button>
+            <button class="w-full text-left px-3.5 py-2.5 rounded-2xl hover:bg-black/5 dark:hover:bg-white/5">Đối tác quốc tế</button>
+            <button class="w-full text-left px-3.5 py-2.5 rounded-2xl hover:bg-black/5 dark:hover:bg-white/5">Tỉnh thành phủ sóng</button>
+            <button class="w-full text-left px-3.5 py-2.5 rounded-2xl hover:bg-black/5 dark:hover:bg-white/5">Doanh thu</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main -->
+      <main class="col-span-12 lg:col-span-9 xl:col-span-10">
+        <!-- STUDENT DASHBOARD -->
+        <section id="dashboard-student" class="">
+          <div class="grid grid-cols-12 gap-5">
+            <div class="col-span-12">
+              <div class="rounded-[28px] glass p-6 md:p-8 overflow-hidden relative">
+                <div class="absolute -right-10 -top-10 w-40 h-40 rounded-full gradient-bg blur-3xl opacity-20"></div>
+                <h2 class="text-2xl md:text-[28px] font-extrabold">Xin chào, <span id="welcomeName">bạn</span> 👋</h2>
+                <p class="mt-1 text-slate-600 dark:text-slate-300">Hôm nay là ngày tuyệt vời để tiến thêm 1% — AI đã chuẩn bị lộ trình cho bạn.</p>
+                <div class="mt-5 flex flex-wrap gap-2">
+                  <span class="px-3 py-1.5 rounded-xl text-xs font-medium bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">Mục tiêu: IELTS 7.0</span>
+                  <span class="px-3 py-1.5 rounded-xl text-xs font-medium bg-blue-500/15 text-blue-700 dark:text-blue-300">Python cơ bản</span>
+                  <span class="px-3 py-1.5 rounded-xl text-xs font-medium bg-violet-500/15 text-violet-700 dark:text-violet-300">Toán 12</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-span-12 xl:col-span-8">
+              <div class="rounded-[28px] glass p-6">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-bold text-lg">Lộ trình cá nhân hóa</h3>
+                  <button class="text-xs px-2.5 py-1.5 rounded-lg bg-black/5 dark:bg-white/10">Xem tất cả</button>
+                </div>
+                <div class="mt-4 grid sm:grid-cols-3 gap-4">
+                  <div class="rounded-2xl border border-slate-200/60 dark:border-white/10 p-4 hover:-translate-y-0.5 transition bg-white/60 dark:bg-white/5">
+                    <div class="text-[12px] px-2 py-1 rounded-lg bg-blue-500/15 text-blue-600 w-fit">Gợi ý #1</div>
+                    <h4 class="mt-2 font-semibold">Python cơ bản</h4>
+                    <p class="text-xs opacity-70 mt-1">12 bài • 4 giờ</p>
+                    <div class="mt-3 h-1.5 bg-slate-200/70 dark:bg-white/10 rounded-full overflow-hidden"><div class="h-full w-[65%] gradient-bg"></div></div>
+                    <div class="mt-1 text-[11px] opacity-70">65% hoàn thành</div>
+                  </div>
+                  <div class="rounded-2xl border border-slate-200/60 dark:border-white/10 p-4 hover:-translate-y-0.5 transition bg-white/60 dark:bg-white/5">
+                    <div class="text-[12px] px-2 py-1 rounded-lg bg-violet-500/15 text-violet-600 w-fit">Gợi ý #2</div>
+                    <h4 class="mt-2 font-semibold">IELTS Writing Task 2</h4>
+                    <p class="text-xs opacity-70 mt-1">8 bài • 3 giờ</p>
+                    <div class="mt-3 h-1.5 bg-slate-200/70 dark:bg-white/10 rounded-full overflow-hidden"><div class="h-full w-[40%] gradient-bg"></div></div>
+                    <div class="mt-1 text-[11px] opacity-70">40% hoàn thành</div>
+                  </div>
+                  <div class="rounded-2xl border border-slate-200/60 dark:border-white/10 p-4 hover:-translate-y-0.5 transition bg-white/60 dark:bg-white/5">
+                    <div class="text-[12px] px-2 py-1 rounded-lg bg-fuchsia-500/15 text-fuchsia-600 w-fit">Gợi ý #3</div>
+                    <h4 class="mt-2 font-semibold">Toán 12 — Đạo hàm</h4>
+                    <p class="text-xs opacity-70 mt-1">10 bài • 5 giờ</p>
+                    <div class="mt-3 h-1.5 bg-slate-200/70 dark:bg-white/10 rounded-full overflow-hidden"><div class="h-full w-[25%] gradient-bg"></div></div>
+                    <div class="mt-1 text-[11px] opacity-70">25% hoàn thành</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-span-12 xl:col-span-4">
+              <div class="rounded-[28px] glass p-6 h-full">
+                <h3 class="font-bold text-lg">Bài tập cần nộp</h3>
+                <div class="mt-4 space-y-3 text-sm">
+                  <div class="flex items-center justify-between p-3 rounded-xl bg-amber-500/10">
+                    <div><div class="font-medium">Python — Vòng lặp for</div><div class="text-xs opacity-70">Hạn: hôm nay 23:59</div></div>
+                    <button class="px-3 py-1.5 rounded-lg bg-amber-500 text-white text-xs font-semibold">Nộp bài</button>
+                  </div>
+                  <div class="flex items-center justify-between p-3 rounded-xl bg-slate-500/10">
+                    <div><div class="font-medium">IELTS — Essay #3</div><div class="text-xs opacity-70">Hạn: ngày mai</div></div>
+                    <button class="px-3 py-1.5 rounded-lg glass text-xs font-semibold">Làm tiếp</button>
+                  </div>
+                  <div class="flex items-center justify-between p-3 rounded-xl bg-slate-500/10">
+                    <div><div class="font-medium">Toán — Bài tập đạo hàm</div><div class="text-xs opacity-70">Hạn: 3 ngày</div></div>
+                    <button class="px-3 py-1.5 rounded-lg glass text-xs font-semibold">Làm tiếp</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-span-12 xl:col-span-7">
+              <div class="rounded-[28px] glass p-6">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-bold text-lg">Progress Analytics</h3>
+                  <span class="text-xs opacity-70">7 ngày qua</span>
+                </div>
+                <div class="mt-4 h-[240px]">
+                  <canvas id="chartProgress"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-span-12 xl:col-span-5">
+              <div class="rounded-[28px] glass p-0 overflow-hidden flex flex-col h-[336px]">
+                <div class="px-5 pt-5 pb-3 flex items-center justify-between">
+                  <h3 class="font-bold text-lg">AI Tutor</h3>
+                  <span class="text-[11px] px-2 py-1 rounded-lg bg-emerald-500/15 text-emerald-600">Trực tuyến</span>
+                </div>
+                <div id="chatBox" class="flex-1 overflow-y-auto px-5 space-y-3 no-scrollbar">
+                  <div class="flex gap-2.5">
+                    <div class="w-7 h-7 rounded-full gradient-bg text-white flex items-center justify-center text-[11px] font-bold">AI</div>
+                    <div class="max-w-[85%] rounded-2xl rounded-tl-sm bg-slate-900/5 dark:bg-white/10 p-3 text-sm">Chào bạn! Mình là AI Tutor. Hôm nay bạn muốn ôn Python, IELTS hay Toán?</div>
+                  </div>
+                <form id="chatForm" class="p-3 border-t border-slate-200/60 dark:border-white/10 flex gap-2">
+                  <input id="chatInput" class="flex-1 h-11 rounded-xl px-3.5 bg-slate-900/5 dark:bg-white/10 outline-none text-sm" placeholder="Nhập câu hỏi..." />
+                  <button class="h-11 px-4 rounded-xl gradient-bg text-white text-sm font-semibold">Gửi</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TEACHER DASHBOARD -->
+        <section id="dashboard-teacher" class="hidden">
+          <div class="grid grid-cols-12 gap-5">
+            <div class="col-span-12 md:col-span-8">
+              <div class="rounded-[28px] glass p-6">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-bold text-lg">Lớp học của tôi</h3>
+                  <button onclick="toast('Tạo khóa học mới')" class="h-9 px-4 rounded-xl gradient-bg text-white text-sm font-semibold">+ Tạo khóa học</button>
+                </div>
+                <div class="mt-4 grid sm:grid-cols-2 gap-4">
+                  <div class="p-4 rounded-2xl border border-slate-200/60 dark:border-white/10 bg-white/60 dark:bg-white/5">
+                    <div class="flex items-center justify-between"><h4 class="font-semibold">Python K12 - Lớp A1</h4><span class="text-xs px-2 py-1 rounded-lg bg-blue-500/15 text-blue-600">42 HV</span></div>
+                    <p class="text-xs opacity-70 mt-1">Tiến độ TB: 68%</p>
+                    <div class="mt-3 h-1.5 bg-slate-200/70 dark:bg-white/10 rounded-full"><div class="h-full w-[68%] gradient-bg rounded-full"></div></div>
+                  </div>
+                  <div class="p-4 rounded-2xl border border-slate-200/60 dark:border-white/10 bg-white/60 dark:bg-white/5">
+                    <div class="flex items-center justify-between"><h4 class="font-semibold">IELTS B1 - Sáng T3</h4><span class="text-xs px-2 py-1 rounded-lg bg-violet-500/15 text-violet-600">28 HV</span></div>
+                    <p class="text-xs opacity-70 mt-1">Tiến độ TB: 54%</p>
+                    <div class="mt-3 h-1.5 bg-slate-200/70 dark:bg-white/10 rounded-full"><div class="h-full w-[54%] gradient-bg rounded-full"></div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-span-12 md:col-span-4">
+              <div class="rounded-[28px] glass p-6">
+                <h3 class="font-bold text-lg">Chấm điểm AI</h3>
+                <div class="mt-3 space-y-2.5 text-sm">
+                  <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900/5 dark:bg-white/5"><span>Essay #12 - 18 bài</span><span class="text-xs px-2 py-1 rounded-lg bg-amber-500/15 text-amber-600">Đang chấm</span></div>
+                  <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900/5 dark:bg-white/5"><span>Python Quiz 3 - 42 bài</span><span class="text-xs px-2 py-1 rounded-lg bg-emerald-500/15 text-emerald-600">Hoàn thành</span></div>
+                  <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900/5 dark:bg-white/5"><span>Toán CK1 - 35 bài</span><span class="text-xs px-2 py-1 rounded-lg bg-blue-500/15 text-blue-600">Chờ duyệt</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="col-span-12">
+              <div class="rounded-[28px] glass p-6">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-bold text-lg">Thống kê tương tác</h3>
+                  <span class="text-xs opacity-70">Theo tuần</span>
+                </div>
+                <div class="mt-4 h-[240px]"><canvas id="chartTeacher"></canvas></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ADMIN DASHBOARD -->
+        <section id="dashboard-admin" class="hidden">
+          <div class="grid grid-cols-12 gap-5">
+            <div class="col-span-12 md:col-span-4">
+              <div class="rounded-[28px] glass p-6">
+                <div class="text-sm opacity-70">Tổng học viên</div>
+                <div class="mt-1 text-3xl font-extrabold">128.452</div>
+                <div class="mt-2 text-xs text-emerald-600">+3.2% so với tháng trước</div>
+              </div>
+            </div>
+            <div class="col-span-12 md:col-span-4">
+              <div class="rounded-[28px] glass p-6">
+                <div class="text-sm opacity-70">Giáo viên hoạt động</div>
+                <div class="mt-1 text-3xl font-extrabold">4.321</div>
+                <div class="mt-2 text-xs text-emerald-600">+128 mới</div>
+              </div>
+            <div class="col-span-12 md:col-span-4">
+              <div class="rounded-[28px] glass p-6">
+                <div class="text-sm opacity-70">Tỉnh thành phủ sóng</div>
+                <div class="mt-1 text-3xl font-extrabold">63/63</div>
+                <div class="mt-2 text-xs text-violet-600">Phủ toàn quốc</div>
+              </div>
+            <div class="col-span-12 xl:col-span-8">
+              <div class="rounded-[28px] glass p-6">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-bold text-lg">Tăng trưởng người dùng</h3>
+                  <span class="text-xs opacity-70">12 tháng</span>
+                </div>
+                <div class="mt-4 h-[260px]"><canvas id="chartAdmin"></canvas></div>
+              </div>
+            </div>
+            <div class="col-span-12 xl:col-span-4">
+              <div class="rounded-[28px] glass p-6">
+                <h3 class="font-bold text-lg">Đối tác quốc tế</h3>
+                <div class="mt-4 overflow-hidden rounded-2xl border border-slate-200/60 dark:border-white/10">
+                  <table class="w-full text-sm">
+                    <thead class="bg-slate-900/5 dark:bg-white/5 text-left"><tr><th class="px-3 py-2 font-semibold">Đối tác</th><th class="px-3 py-2 font-semibold">Quốc gia</th><th class="px-3 py-2 font-semibold">Trạng thái</th></tr></thead>
+                    <tbody class="divide-y divide-slate-200/50 dark:divide-white/5">
+                      <tr><td class="px-3 py-2.5">EduGlobal</td><td class="px-3 py-2.5">Singapore</td><td class="px-3 py-2.5"><span class="text-xs px-2 py-1 rounded-lg bg-emerald-500/15 text-emerald-600">Hoạt động</span></td></tr>
+                      <tr><td class="px-3 py-2.5">LearnHub EU</td><td class="px-3 py-2.5">Đức</td><td class="px-3 py-2.5"><span class="text-xs px-2 py-1 rounded-lg bg-blue-500/15 text-blue-600">Hợp tác</span></td></tr>
+                      <tr><td class="px-3 py-2.5">AICampus</td><td class="px-3 py-2.5">Hoa Kỳ</td><td class="px-3 py-2.5"><span class="text-xs px-2 py-1 rounded-lg bg-violet-500/15 text-violet-600">Pilot</span></td></tr>
+                      <tr><td class="px-3 py-2.5">FutureSkills</td><td class="px-3 py-2.5">Nhật Bản</td><td class="px-3 py-2.5"><span class="text-xs px-2 py-1 rounded-lg bg-amber-500/15 text-amber-600">Đàm phán</span></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- AUTH MODAL -->
+  <div id="authModal" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-slate-950/60 backdrop-blur-sm" onclick="closeAuth()"></div>
+    <div class="relative z-10 min-h-full flex items-center justify-center p-4">
+      <div class="w-full max-w-[440px] rounded-[28px] glass-strong shadow-soft p-6 md:p-7">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-xl gradient-bg text-white flex items-center justify-center font-bold">IVS</div>
+            <div class="font-extrabold">IVSLearning</div>
+          </div>
+          <button onclick="closeAuth()" class="w-8 h-8 rounded-xl hover:bg-black/5 dark:hover:bg-white/10">✕</button>
+        </div>
+        <div class="mt-5">
+          <div class="flex p-1 rounded-2xl bg-slate-900/5 dark:bg-white/10 w-fit">
+            <button id="tabLogin" onclick="switchAuth('login')" class="px-4 h-9 rounded-xl text-sm font-semibold bg-white dark:bg-white/15 shadow">Đăng nhập</button>
+            <button id="tabRegister" onclick="switchAuth('register')" class="px-4 h-9 rounded-xl text-sm font-medium opacity-70">Đăng ký</button>
+          </div>
+        </div>
+        <div class="mt-5">
+          <div class="flex gap-2">
+            <button data-role="student" class="roleTab px-3 h-9 rounded-xl text-sm font-medium bg-violet-600/10 text-violet-700 dark:text-violet-300">Học viên</button>
+            <button data-role="teacher" class="roleTab px-3 h-9 rounded-xl text-sm font-medium hover:bg-black/5 dark:hover:bg-white/10">Giáo viên</button>
+            <button data-role="admin" class="roleTab px-3 h-9 rounded-xl text-sm font-medium hover:bg-black/5 dark:hover:bg-white/10">Đối tác/Quản trị</button>
+          </div>
+        </div>
+        <form id="authForm" class="mt-5 space-y-3">
+          <div id="nameField" class="hidden">
+            <label class="text-xs opacity-70">Họ tên</label>
+            <input id="name" class="mt-1 w-full h-11 rounded-xl px-3.5 bg-slate-900/5 dark:bg-white/10 outline-none" placeholder="Nguyễn Văn A" />
+          </div>
+          <div>
+            <label class="text-xs opacity-70">Email</label>
+            <input id="email" type="email" required class="mt-1 w-full h-11 rounded-xl px-3.5 bg-slate-900/5 dark:bg-white/10 outline-none" placeholder="ban@ivslearning.vn" />
+          </div>
+          <div>
+            <label class="text-xs opacity-70">Mật khẩu</label>
+            <input id="password" type="password" required class="mt-1 w-full h-11 rounded-xl px-3.5 bg-slate-900/5 dark:bg-white/10 outline-none" placeholder="••••••••" />
+          </div>
+          <button class="w-full h-12 rounded-2xl gradient-bg text-white font-semibold shadow-soft mt-2">Tiếp tục</button>
+          <p class="text-[11px] text-center opacity-70">Bằng việc tiếp tục, bạn đồng ý với Điều khoản & Chính sách.</p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ONBOARDING -->
+  <div id="onboardModal" class="fixed inset-0 z-[60] hidden">
+    <div class="absolute inset-0 bg-slate-950/70 backdrop-blur-md"></div>
+    <div class="relative z-10 min-h-full flex items-center justify-center p-4">
+      <div class="w-full max-w-[560px] rounded-[28px] glass-strong shadow-soft p-6 md:p-8">
+        <h3 class="text-2xl font-extrabold">Cá nhân hóa lộ trình</h3>
+        <p class="mt-1 text-sm opacity-80">Chọn mục tiêu học để AI gợi ý tốt hơn.</p>
+        <div class="mt-5 grid sm:grid-cols-2 gap-3">
+          <label class="flex items-center gap-3 p-3.5 rounded-2xl border border-slate-200/60 dark:border-white/10 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5"><input type="checkbox" class="goal" value="Chứng chỉ" checked> <span>Thi chứng chỉ</span></label>
+          <label class="flex items-center gap-3 p-3.5 rounded-2xl border border-slate-200/60 dark:border-white/10 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5"><input type="checkbox" class="goal" value="Nghề nghiệp" checked> <span>Nâng cao kỹ năng nghề</span></label>
+          <label class="flex items-center gap-3 p-3.5 rounded-2xl border border-slate-200/60 dark:border-white/10 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5"><input type="checkbox" class="goal" value="Học thuật"> <span>Học thuật</span></label>
+          <label class="flex items-center gap-3 p-3.5 rounded-2xl border border-slate-200/60 dark:border-white/10 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5"><input type="checkbox" class="goal" value="Ngoại ngữ" checked> <span>Ngoại ngữ</span></label>
+          <label class="flex items-center gap-3 p-3.5 rounded-2xl border border-slate-200/60 dark:border-white/10 cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 sm:col-span-2"><input type="checkbox" class="goal" value="AI & Công nghệ" checked> <span>AI & Công nghệ</span></label>
+        </div>
+        <div class="mt-6 flex justify-end gap-2">
+          <button onclick="finishOnboard()" class="h-11 px-5 rounded-2xl gradient-bg text-white font-semibold">Bắt đầu học</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] hidden">
+    <div class="px-4 h-11 rounded-2xl glass-strong shadow-soft flex items-center gap-2 text-sm font-medium"><span>✨</span><span id="toastText">Đã lưu</span></div>
+  </div>
+
+  <script>
+    const $ = (s, r=document) => r.querySelector(s);
+    const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+    const store = {
+      get k(){ return 'ivs_user' },
+      get user(){ try { return JSON.parse(localStorage.getItem(this.k)||'null') } catch { return null } },
+      set user(v){ localStorage.setItem(this.k, JSON.stringify(v)) },
+      clear(){ localStorage.removeItem(this.k) }
+    };
+    const theme = {
+      init(){
+        const saved = localStorage.getItem('ivs_theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if(saved === 'dark' || (!saved && prefersDark)) document.documentElement.classList.add('dark');
+        $('#themeToggle')?.addEventListener('click', () => this.toggle());
+        $('#appThemeToggle')?.addEventListener('click', () => this.toggle());
+      },
+      toggle(){
+        document.documentElement.classList.toggle('dark');
+        localStorage.setItem('ivs_theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+      }
+    };
+
+    let authMode = 'login';
+    let selectedRole = 'student';
+
+    function openAuth(mode='login'){ authMode = mode; $('#authModal').classList.remove('hidden'); switchAuth(mode); }
+    function closeAuth(){ $('#authModal').classList.add('hidden'); }
+    function switchAuth(mode){
+      authMode = mode;
+      $('#tabLogin').classList.toggle('bg-white', mode==='login');
+      $('#tabLogin').classList.toggle('dark:bg-white/15', mode==='login');
+      $('#tabLogin').classList.toggle('shadow', mode==='login');
+      $('#tabRegister').classList.toggle('bg-white', mode==='register');
+      $('#tabRegister').classList.toggle('dark:bg-white/15', mode==='register');
+      $('#tabRegister').classList.toggle('shadow', mode==='register');
+      $('#nameField').classList.toggle('hidden', mode!=='register');
+    }
+    $$('.roleTab').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        $$('.roleTab').forEach(b=>b.classList.remove('bg-violet-600/10','text-violet-700','dark:text-violet-300'));
+        btn.classList.add('bg-violet-600/10','text-violet-700','dark:text-violet-300');
+        selectedRole = btn.dataset.role;
+      });
+    });
+
+    $('#authForm').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const name = $('#name').value.trim() || 'Học viên IVS';
+      const email = $('#email').value.trim();
+      if(!email) return toast('Vui lòng nhập email');
+      const user = { name: authMode==='register'? name : (store.user?.name || 'Học viên IVS'), email, role: selectedRole, onboarded: store.user?.onboarded || false };
+      store.user = user;
+      closeAuth();
+      if(!user.onboarded && authMode==='register'){ $('#onboardModal').classList.remove('hidden'); }
+      else { enterApp(); }
+    });
+
+    function finishOnboard(){
+      const goals = $$('.goal:checked').map(i=>i.value);
+      const u = store.user; u.onboarded = true; u.goals = goals; store.user = u;
+      $('#onboardModal').classList.add('hidden'); enterApp(); toast('Đã cá nhân hóa lộ trình');
+    }
+
+    function enterApp(){
+      $('#landing').classList.add('hidden');
+      $('#app').classList.remove('hidden');
+      const u = store.user; $('#userName').textContent = (u?.name || 'Bạn').split(' ')[0];
+      $('#welcomeName').textContent = u?.name || 'bạn';
+      $('#userRoleLabel').textContent = u?.role==='teacher'?'Giáo viên':u?.role==='admin'?'Đối tác':'Học viên';
+      switchRole(u?.role || 'student', true);
+      initCharts();
+    }
+
+    function logout(){ store.clear(); location.reload(); }
+
+    function switchRole(role, initial=false){
+      const map = { student:0, teacher:1, admin:2 };
+      $$('.roleSwitch').forEach((b,i)=>{ const active = i===map[role]; b.classList.toggle('bg-white', active); b.classList.toggle('dark:bg-white/15', active); b.classList.toggle('shadow', active); b.classList.toggle('font-semibold', active); b.classList.toggle('opacity-70', !active); });
+      $('#dashboard-student').classList.toggle('hidden', role!=='student');
+      $('#dashboard-teacher').classList.toggle('hidden', role!=='teacher');
+      $('#dashboard-admin').classList.toggle('hidden', role!=='admin');
+      $('#side-student').classList.toggle('hidden', role!=='student');
+      $('#side-teacher').classList.toggle('hidden', role!=='teacher');
+      $('#side-admin').classList.toggle('hidden', role!=='admin');
+      const u = store.user || {}; u.role = role; store.user = u;
+      $('#userRoleLabel').textContent = role==='teacher'?'Giáo viên':role==='admin'?'Đối tác':'Học viên';
+      if(!initial) toast('Đã chuyển sang ' + (role==='teacher'?'Giáo viên':role==='admin'?'Đối tác':'Học viên'));
+      setTimeout(initCharts, 50);
+    }
+    $$('[data-role-switch]').forEach(b=> b.addEventListener('click', ()=> switchRole(b.dataset.roleSwitch)));
+
+    // Mobile sidebar toggle
+    $('#mobileSidebar')?.addEventListener('click', ()=> {
+      $('#sidebar').classList.toggle('hidden');
+      $('#sidebar').classList.toggle('block');
+    });
+
+    // Chat AI
+    const chatBox = $('#chatBox');
+    const chatForm = $('#chatForm');
+    const chatInput = $('#chatInput');
+    const replies = [
+      'Tuyệt vời! Để giải phương trình bậc 2, bạn dùng công thức nghiệm: x = (-b ± √Δ)/2a nhé.',
+      'Mình gợi ý ôn lại bài 3 về đạo hàm, sau đó làm 5 bài tập thực hành. Bạn muốn mình tạo quiz nhanh không?',
+      'Với IELTS Writing Task 2, hãy dùng cấu trúc 4 đoạn, mỗi đoạn 2-3 câu, kèm ví dụ cụ thể.',
+      'Bạn đang làm tốt! Duy trì 25 phút Pomodoro, nghỉ 5 phút, lặp lại 4 phiên nhé.',
+      'Mình đã cập nhật lộ trình Python: hôm nay tập trung vào vòng lặp for và list comprehension.'
+    ];
+    function addMsg(text, who='ai'){
+      const wrap = document.createElement('div'); wrap.className = 'flex gap-2.5';
+      wrap.innerHTML = who==='ai'
+        ? `<div class="w-7 h-7 rounded-full gradient-bg text-white flex items-center justify-center text-[11px] font-bold">AI</div><div class="max-w-[85%] rounded-2xl rounded-tl-sm bg-slate-900/5 dark:bg-white/10 p-3 text-sm">${text}</div>`
+        : `<div class="ml-auto max-w-[85%] rounded-2xl rounded-tr-sm gradient-bg text-white p-3 text-sm shadow-soft">${text}</div>`;
+      chatBox.appendChild(wrap); chatBox.scrollTop = chatBox.scrollHeight;
+    }
+    chatForm.addEventListener('submit', (e)=>{
+      e.preventDefault(); const t = chatInput.value.trim(); if(!t) return;
+      addMsg(t, 'me'); chatInput.value=''; setTimeout(()=> addMsg(replies[Math.floor(Math.random()*replies.length)]), 700);
+    });
+
+    // Charts
+    let c1,c2,c3;
+    function initCharts(){
+      const isDark = document.documentElement.classList.contains('dark');
+      const grid = isDark ? 'rgba(148,163,184,0.15)' : 'rgba(2,6,23,0.08)';
+      const text = isDark ? '#cbd5e1' : '#334155';
+
+      const ctx1 = document.getElementById('chartProgress');
+      if(ctx1){
+        if(c1) c1.destroy();
+        c1 = new Chart(ctx1, {
+          type: 'line',
+          data: { labels: ['T2','T3','T4','T5','T6','T7','CN'], datasets: [{ label: 'Phút học', data: [35,48,52,41,66,72,58], tension: .4, fill: true, borderWidth: 2 }] },
+          options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ x:{ grid:{color:grid}, ticks:{color:text}}, y:{ grid:{color:grid}, ticks:{color:text}} } }
+        });
+      }
+      const ctx2 = document.getElementById('chartTeacher');
+      if(ctx2){
+        if(c2) c2.destroy();
+        c2 = new Chart(ctx2, {
+          type: 'bar',
+          data: { labels: ['T2','T3','T4','T5','T6','T7','CN'], datasets: [{ label:'Tương tác', data:[120,160,140,200,180,220,210] }] },
+          options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ x:{ grid:{display:false}, ticks:{color:text}}, y:{ grid:{color:grid}, ticks:{color:text}} } }
+        });
+      }
+      const ctx3 = document.getElementById('chartAdmin');
+      if(ctx3){
+        if(c3) c3.destroy();
+        c3 = new Chart(ctx3, {
+          type: 'line',
+          data: { labels: ['T1','T2','T3','T4','T5','T6','T7','T8','T9','T10','T11','T12'], datasets: [
+            { label:'Học viên', data:[52,58,63,71,79,88,95,103,112,119,125,128], tension:.35, borderWidth:2, fill:false },
+            { label:'Giáo viên', data:[1.2,1.5,1.8,2.1,2.5,2.9,3.2,3.5,3.8,4.0,4.2,4.3], tension:.35, borderWidth:2, fill:false }
+          ]},
+          options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{labels:{color:text}}}, scales:{ x:{ grid:{color:grid}, ticks:{color:text}}, y:{ grid:{color:grid}, ticks:{color:text}} } }
+        });
+      }
+    }
+
+    function toast(msg){ $('#toastText').textContent = msg; const t=$('#toast'); t.classList.remove('hidden'); clearTimeout(window.__toast); window.__toast=setTimeout(()=>t.classList.add('hidden'),1800); }
+
+    // Init
+    theme.init();
+    window.addEventListener('DOMContentLoaded', ()=>{
+      const u = store.user;
+      if(u){ enterApp(); }
+    });
+
+    // Demo quick actions
+    window.openAuth = openAuth; window.closeAuth = closeAuth; window.switchAuth = switchAuth;
+    window.finishOnboard = finishOnboard; window.logout = logout;
+    window.toast = toast;
+  </script>
+
+  <!-- FOOTER CHUẨN IVS -->
+  <div style="text-align:center; padding:20px 16px; border-top:1px solid #e5e7eb; margin-top:32px; font-size:14px; color:#6b7280; line-height:1.8;">
+    Thiết kế và phát triển bởi 
+    <a href="https://ivsacademy.edu.vn/Pages/webdesign.html" target="_blank" rel="noopener" style="color:#2563eb; text-decoration:none;">
+      IVS Celestech, IVS JSC
+    </a>
+    <div style="margin-top:6px;">
+      <a href="https://ivsacademy.edu.vn" target="_blank" rel="noopener" style="color:#4b5563; text-decoration:none;">Website: ivsacademy.edu.vn</a>
+      <span style="margin:0 8px; color:#d1d5db;">|</span>
+      <a href="https://ivsacademy.edu.vn/learning-materials.html" target="_blank" rel="noopener" style="color:#4b5563; text-decoration:none;">Ứng dụng quản lý trung tâm giáo dục</a>
+      <span style="margin:0 8px; color:#d1d5db;">|</span>
+      <a href="https://minhtriet.online" target="_blank" rel="noopener" style="color:#2563eb; text-decoration:none; font-weight:500;">Liên hệ hợp tác: minhtriet.online</a>
+    </div>
+  </div>
 </body>
 </html>
