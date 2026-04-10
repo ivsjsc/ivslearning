@@ -368,11 +368,35 @@ const App: React.FC = () => {
     try {
       const targetProvider = provider === 'google' ? googleProvider : facebookProvider;
       await linkWithPopup(auth.currentUser, targetProvider);
-      const userData = await syncUserToFirestore(auth.currentUser);
-      setCurrentUser(userData as IVSUser);
-      alert("Accounts Linked Successfully!");
+      try {
+        const userData = await syncUserToFirestore(auth.currentUser);
+        setCurrentUser(userData as IVSUser);
+      } catch (syncError: any) {
+        console.error('Sync error after linking, but link succeeded:', syncError);
+        // Continue even if sync fails - account is linked
+      }
+      alert("Liên kết thành công!");
     } catch (error: any) {
-      alert("Linking failed: " + error.message);
+      let errorMsg = 'Liên kết thất bại';
+
+      if (error.code === 'auth/cancelled-popup-request') {
+        errorMsg = 'Đã hủy liên kết. Vui lòng thử lại.';
+      } else if (error.code === 'auth/popup-closed-by-user') {
+        errorMsg = 'Đã hủy liên kết. Vui lòng thử lại.';
+      } else if (error.code === 'auth/popup-blocked') {
+        errorMsg = 'Popup bị chặn. Vui lòng cho phép popup và thử lại.';
+      } else if (error.code === 'auth/credential-already-in-use') {
+        errorMsg = 'Tài khoản này đã được liên kết.';
+      } else if (error.code === 'auth/provider-already-linked') {
+        errorMsg = 'Phương thức này đã được liên kết.';
+      } else if (error.code === 'auth/account-exists-with-different-credential') {
+        errorMsg = 'Tài khoản này đã liên kết với phương thức khác.';
+      } else {
+        errorMsg = 'Liên kết thất bại: ' + error.message;
+      }
+
+      console.error('Account linking error:', error);
+      alert(errorMsg);
     }
   };
 

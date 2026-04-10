@@ -66,41 +66,53 @@ export const syncUserToFirestore = async (
   role: UserRole = UserRole.LEARNER
 ) => {
   const userRef = doc(db, 'users', user.uid);
-  const userSnap = await getDoc(userRef);
+  try {
+    const userSnap = await getDoc(userRef);
 
-  if (!userSnap.exists()) {
-    const providerIds = user.providerData
-      .map(p => p.providerId)
-      .filter(Boolean);
-    const userData = {
+    if (!userSnap.exists()) {
+      const providerIds = user.providerData
+        .map(p => p.providerId)
+        .filter(Boolean);
+      const userData = {
+        uid: user.uid,
+        email: user.email || '',
+        displayName: user.displayName || 'IVS Member',
+        photoURL: user.photoURL || '',
+        role,
+        isApproved: true,
+        createdAt: serverTimestamp(),
+        preferences: { theme: 'dark', notifications: true },
+        enrolledCourses: [],
+        linkedProviders: providerIds,
+        appAccess: ['ivslearningtop'], // Track app access for SSO
+        ...additionalData
+      };
+      await setDoc(userRef, userData);
+      return userData;
+    } else {
+      // Cập nhật thông tin đăng nhập và các provider liên kết
+      const providerIds = user.providerData
+        .map(p => p.providerId)
+        .filter(Boolean);
+      const updates = {
+        lastLogin: serverTimestamp(),
+        linkedProviders: providerIds,
+        photoURL: user.photoURL || userSnap.data().photoURL,
+        displayName: user.displayName || userSnap.data().displayName,
+        appAccess: arrayUnion('ivslearningtop') // Add app to access list
+      };
+      await updateDoc(userRef, updates);
+      return { ...userSnap.data(), ...updates };
+    }
+  } catch (error: any) {
+    console.error('Firestore sync error:', error);
+    // Return user data from auth even if Firestore sync fails
+    return {
       uid: user.uid,
       email: user.email || '',
       displayName: user.displayName || 'IVS Member',
       photoURL: user.photoURL || '',
-      role,
-      isApproved: true,
-      createdAt: serverTimestamp(),
-      preferences: { theme: 'dark', notifications: true },
-      enrolledCourses: [],
-      linkedProviders: providerIds,
-      appAccess: ['ivslearningtop'], // Track app access for SSO
-      ...additionalData
+      linkedProviders: user.providerData.map(p => p.providerId).filter(Boolean),
     };
-    await setDoc(userRef, userData);
-    return userData;
-  } else {
-    // Cập nhật thông tin đăng nhập và các provider liên kết
-    const providerIds = user.providerData
-      .map(p => p.providerId)
-      .filter(Boolean);
-    const updates = {
-      lastLogin: serverTimestamp(),
-      linkedProviders: providerIds,
-      photoURL: user.photoURL || userSnap.data().photoURL,
-      displayName: user.displayName || userSnap.data().displayName,
-      appAccess: arrayUnion('ivslearningtop') // Add app to access list
-    };
-    await updateDoc(userRef, updates);
-    return { ...userSnap.data(), ...updates };
   }
 };
