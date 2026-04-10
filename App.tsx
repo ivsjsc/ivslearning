@@ -17,7 +17,7 @@ import {
   createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile,
   sendPasswordResetEmail, sendEmailVerification, EmailAuthProvider
 } from 'firebase/auth';
-import { doc, updateDoc } from 'firebase/firestore';
+import { doc, updateDoc, collection, addDoc, query, where, getDocs, onSnapshot, orderBy, serverTimestamp } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 
 // Lazy loaded components
@@ -28,12 +28,14 @@ const CourseCard = lazy(() => import('./components/CourseCard'));
 const VirtualTaskList = lazy(() => import('./components/VirtualTaskList'));
 
 import { generateRoadmap, chatWithAivy } from './services/geminiService';
-import { 
-  saveUserProfile, 
-  getUserProfile, 
-  clearChatHistory, 
+import {
+  saveUserProfile,
+  getUserProfile,
+  clearChatHistory,
   deleteAivyUserData,
-  type AivyUserProfile 
+  saveChatMessage,
+  getChatHistory,
+  type AivyUserProfile
 } from './services/aivyService';
 import ErrorBoundary from './components/ErrorBoundary';
 import LoadingSpinner from './components/LoadingSpinner';
@@ -237,7 +239,7 @@ const ECO_CATEGORIES = ["All", "Learning", "Management", "Specialized", "Creativ
 const App: React.FC = () => {
   const [activeTab, setActiveTab] = useLocalStorage<ViewTab>('ivs_active_tab', 'dashboard');
   const [tasks, setTasks] = useLocalStorage<Task[]>('ivs_tasks', []);
-  const [chatHistory, setChatHistory] = useLocalStorage<AivyMessage[]>('ivs_chat_history', []);
+  const [chatHistory, setChatHistory] = useState<AivyMessage[]>([]);
   const [currentUser, setCurrentUser] = useState<IVSUser | null>(null);
   const [ecoFilter, setEcoFilter] = useState("All");
   const [loadingAuth, setLoadingAuth] = useState(true);
@@ -313,8 +315,26 @@ const App: React.FC = () => {
               linkedProviders: user.providerData.map(p => p.providerId)
             } as IVSUser);
           }
+
+          // Load chat history from Firestore
+          try {
+            const firestoreChatHistory = await getChatHistory();
+            // Convert Firestore format to app format and sort by timestamp
+            const appChatHistory = firestoreChatHistory
+              .map(msg => ({
+                role: msg.role as 'user' | 'model',
+                text: msg.text,
+                timestamp: msg.timestamp
+              }))
+              .sort((a, b) => a.timestamp - b.timestamp);
+            setChatHistory(appChatHistory);
+          } catch (chatError) {
+            console.error('Failed to load chat history from Firestore:', chatError);
+            // Keep existing localStorage chat history as fallback
+          }
         } else {
           setCurrentUser(null);
+          setChatHistory([]); // Clear chat history when user logs out
         }
       } catch (error) {
         console.error('Auth state change error:', error);
@@ -730,8 +750,54 @@ const App: React.FC = () => {
     const currentInput = aivyInput;
     setAivyInput("");
     try {
-      const reply = await chatWithAivy(chatHistory.map(h => ({ role: h.role, text: h.text })), currentInput);
-      setChatHistory(prev => [...prev, { role: 'model', text: reply || "Protocol timeout.", timestamp: Date.now() }]);
+      // Save user message to Firestore
+      try {
+        await saveChatMessage({ role: 'user', text: currentInput, timestamp: Date.now() });
+      } catch (firestoreError) {
+        console.error('Failed to save user message to Firestore:', firestoreError);
+      }
+
+      // Build user context for Aivy
+      let userContext;
+      if (currentUser) {
+        // Load user profile from Firestore for Aivy context
+        try {
+          const aivyProfile = await getUserProfile();
+          userContext = {
+            role: currentUser.role === UserRole.LEARNER ? 'learner' as const :
+                   currentUser.role === UserRole.EDUCATOR ? 'educator' as const :
+                   'admin' as const,
+            displayName: currentUser.displayName,
+            email: currentUser.email,
+            profile: aivyProfile
+          };
+        } catch (profileError) {
+          console.error('Failed to load Aivy profile:', profileError);
+          // Fallback to basic user info
+          userContext = {
+            role: currentUser.role === UserRole.LEARNER ? 'learner' as const :
+                   currentUser.role === UserRole.EDUCATOR ? 'educator' as const :
+                   'admin' as const,
+            displayName: currentUser.displayName,
+            email: currentUser.email
+          };
+        }
+      }
+
+      const reply = await chatWithAivy(
+        chatHistory.map(h => ({ role: h.role, text: h.text })),
+        currentInput,
+        userContext
+      );
+      const modelMsg: AivyMessage = { role: 'model', text: reply || "Protocol timeout.", timestamp: Date.now() };
+      setChatHistory(prev => [...prev, modelMsg]);
+
+      // Save model message to Firestore
+      try {
+        await saveChatMessage({ role: 'model', text: modelMsg.text, timestamp: Date.now() });
+      } catch (firestoreError) {
+        console.error('Failed to save model message to Firestore:', firestoreError);
+      }
     } catch (error) {
       console.error("Aivy error:", error);
     }

@@ -7,10 +7,19 @@
     @apply bg-slate-950 text-slate-100;
     font-family: 'Inter', system-ui, sans-serif;
     font-feature-settings: "rlig" 1, "calt" 1;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    touch-action: manipulation;
   }
-  
+
   html {
     scroll-behavior: smooth;
+    overflow-x: hidden;
+    touch-action: pan-y;
+  }
+
+  * {
+    -webkit-tap-highlight-color: transparent;
   }
 }
 
