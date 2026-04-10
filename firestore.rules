@@ -93,12 +93,12 @@ service cloud.firestore {
     
     // ==================== AIVY COLLECTIONS ====================
 
-    // Aivy user profiles - TEMPORARY: allow all authenticated users (for debugging)
+    // Aivy user profiles - TEMPORARY: allow all authenticated users (for debugging - updated)
     match /aivyUsers/{userId} {
       allow read, write, create, update, delete: if isAuthenticated();
     }
 
-    // Aivy chat history - TEMPORARY: allow all authenticated users (for debugging)
+    // Aivy chat history - TEMPORARY: allow all authenticated users (for debugging - updated)
     match /aivyChats/{userId} {
       allow read, write, create, update, delete: if isAuthenticated();
 
