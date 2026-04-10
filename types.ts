@@ -15,7 +15,7 @@ export enum TaskCategory {
   TOOLS = 'Tools & Utilities'
 }
 
-export type ViewTab = 'dashboard' | 'explore' | 'missions' | 'analytics' | 'ecosystem' | 'admin' | 'studio' | 'settings';
+export type ViewTab = 'dashboard' | 'explore' | 'about' | 'missions' | 'analytics' | 'ecosystem' | 'admin' | 'studio' | 'settings';
 
 export interface IVSUser {
   uid: string;

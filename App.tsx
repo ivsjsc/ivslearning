@@ -42,6 +42,7 @@ import LoadingSpinner from './components/LoadingSpinner';
 import Skeleton from './components/Skeleton';
 import OptimizedImage from './components/OptimizedImage';
 import AuthMenu from './components/AuthMenu';
+import AboutPage from './components/AboutPage';
 
 const LEARNING_NODES = [
   {
@@ -820,6 +821,7 @@ const App: React.FC = () => {
   const navigation = [
     { id: 'dashboard', label: 'Trang Chủ', icon: LayoutDashboard, public: true },
     { id: 'explore', label: 'Khám Phá', icon: Search, public: true },
+    { id: 'about', label: 'Về Chúng Tôi', icon: BookOpen, public: true },
     { id: 'missions', label: 'Nhiệm Vụ', icon: Target, public: false, role: UserRole.LEARNER },
     { id: 'studio', label: 'Studio', icon: MonitorPlay, public: false, role: UserRole.EDUCATOR },
     { id: 'analytics', label: 'Thống Kê', icon: BarChart3, public: false, role: UserRole.LEARNER },
@@ -1053,13 +1055,25 @@ const App: React.FC = () => {
                     <p className="text-slate-300 text-xs md:text-sm font-medium leading-relaxed mb-4 md:mb-6">
                       Bạn có đam mê muốn chia sẻ kiến thức? Đăng ký trở thành Educator ngay hôm nay! Quy trình xét duyệt đơn giản, minh bạch.
                     </p>
-                    <button 
+                    <button
                       onClick={() => {
                         if (!currentUser) {
                           setIsAuthMenuOpen(true);
                         } else {
-                          // TODO: Open Educator Application Form
-                          alert('Tính năng đăng ký Educator đang được phát triển. Vui lòng liên hệ triet@ivslearning.top');
+                          // Open email client to send registration request
+                          const subject = encodeURIComponent('Yêu cầu đăng ký trở thành Educator');
+                          const body = encodeURIComponent(
+                            `Chào đội ngũ IVS Learning,\n\n` +
+                            `Tôi rất quan tâm đến việc trở thành Educator trên nền tảng IVS Learning.\n\n` +
+                            `Thông tin cá nhân:\n` +
+                            `- Họ và tên: ${currentUser.displayName || ''}\n` +
+                            `- Email: ${currentUser.email || ''}\n` +
+                            `- UID: ${currentUser.uid}\n\n` +
+                            `Xin vui lòng cung cấp thêm thông tin về quy trình đăng ký và các bước tiếp theo.\n\n` +
+                            `Cảm ơn và mong sớm nhận được phản hồi.\n\n` +
+                            `Trân trọng,`
+                          );
+                          window.location.href = `mailto:triet@ivslearning.top?subject=${subject}&body=${body}`;
                         }
                       }}
                       className="ivs-button px-6 py-3 rounded-xl font-black uppercase text-xs md:text-sm tracking-widest flex items-center gap-2"
@@ -1231,6 +1245,12 @@ const App: React.FC = () => {
                   <CourseCard course={{ id: 3, title: "Strategic HR Management", category: "Consulting", level: "beginner", rating: 4.8, students: 500, price: "PREMIUM", icon: "👔" }} onEnroll={() => { if(!currentUser) setIsAuthMenuOpen(true); else setActiveTab('missions'); }} />
                 </Suspense>
               </div>
+            </div>
+          )}
+
+          {activeTab === 'about' && (
+            <div className="animate-in fade-in slide-in-from-bottom-6 duration-700">
+              <AboutPage />
             </div>
           )}
 
