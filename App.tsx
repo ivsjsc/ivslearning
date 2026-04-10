@@ -908,8 +908,12 @@ const App: React.FC = () => {
             <h2 className="text-[10px] font-semibold uppercase tracking-[0.42em] text-slate-400">{activeTab} system online</h2>
           </div>
           <div className="flex items-center gap-4">
-            <button onClick={() => setIsAivyOpen(!isAivyOpen)} className="bg-slate-800/50 p-2.5 rounded-2xl relative border border-white/5 group">
-              <MessageSquare size={18} className="text-orange-400 group-hover:scale-110 transition-transform" />
+            <button
+              onClick={() => setIsAivyOpen(!isAivyOpen)}
+              className="bg-gradient-to-r from-purple-500 to-pink-500 p-3 rounded-2xl relative border border-white/10 group shadow-lg shadow-purple-500/25 hover:scale-105 transition-all"
+            >
+              <MessageSquare size={20} className="text-white" />
+              {isAivyOpen && <div className="absolute -top-1 -right-1 w-3 h-3 bg-emerald-400 rounded-full animate-pulse"></div>}
             </button>
             <AuthMenu
               currentUser={currentUser}
@@ -1055,7 +1059,7 @@ const App: React.FC = () => {
                           setIsAuthMenuOpen(true);
                         } else {
                           // TODO: Open Educator Application Form
-                          alert('Tính năng đăng ký Educator đang được phát triển. Vui lòng liên hệ info@ivsacademy.edu.vn');
+                          alert('Tính năng đăng ký Educator đang được phát triển. Vui lòng liên hệ triet@ivslearning.top');
                         }
                       }}
                       className="ivs-button px-6 py-3 rounded-xl font-black uppercase text-xs md:text-sm tracking-widest flex items-center gap-2"
@@ -1463,7 +1467,16 @@ const App: React.FC = () => {
                         <p className="text-[11px] text-slate-400 font-medium">
                            Cá nhân hóa trải nghiệm chat với AI Aivy
                         </p>
-                        
+
+                        {/* Main CTA Button */}
+                        <button
+                          onClick={() => setIsAivyOpen(true)}
+                          className="w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white px-6 py-4 rounded-2xl font-black uppercase text-sm tracking-widest hover:opacity-90 transition-all flex items-center justify-center gap-3 shadow-lg shadow-purple-500/25"
+                        >
+                          <MessageSquare size={20} />
+                          Chat với Aivy
+                        </button>
+
                         <div className="space-y-3">
                           <button 
                             onClick={handleClearAivyChat}
@@ -1814,6 +1827,19 @@ const App: React.FC = () => {
           </button>
         ))}
       </nav>
+
+      {/* Floating Aivy Button - Always visible */}
+      {!isAivyOpen && (
+        <button
+          onClick={() => setIsAivyOpen(true)}
+          className="fixed bottom-6 right-6 z-50 bg-gradient-to-r from-purple-500 to-pink-500 p-4 rounded-full shadow-2xl shadow-purple-500/30 hover:scale-110 transition-all group animate-bounce"
+        >
+          <MessageSquare size={24} className="text-white" />
+          <span className="absolute -top-1 -right-1 w-4 h-4 bg-emerald-400 rounded-full flex items-center justify-center">
+            <div className="w-2 h-2 bg-white rounded-full"></div>
+          </span>
+        </button>
+      )}
 
       {/* Aivy Assistant Window */}
       {isAivyOpen && (
