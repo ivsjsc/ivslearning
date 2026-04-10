@@ -1,33 +1,159 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Allow all reads and writes for development
-    // TODO: Restrict these rules before production
-    allow read, write: if true;
     
-    // Users can read and write their own documents
-    match /users/{userId} {
-      allow read, write: if request.auth != null;
+    // ==================== HELPERS ====================
+    
+    function isAuthenticated() {
+      return request.auth != null;
     }
     
-    // Tasks can be read and written by authenticated users
+    function isOwner(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+
+    function isTeacher() {
+      return isAuthenticated() && 
+             exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'teacher';
+    }
+    
+    function isAdmin() {
+      return isAuthenticated() && 
+             exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    function validateEmail(email) {
+      return email is string && email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$');
+    }
+
+    function validatePhone(phone) {
+      return phone is string && phone.matches('^\\+?[0-9\\s\\-\\(\\)]{7,20}$');
+    }
+    
+    // ==================== USERS COLLECTION ====================
+    
+    match /users/{uid} {
+      // Owners can always read their own profile
+      // Teachers can read student profiles
+      // Admins can read everything
+      // Public profiles are readable by anyone authenticated
+      allow read: if isOwner(uid)
+                  || isAdmin()
+                  || (isTeacher() && exists(/databases/$(database)/documents/users/$(uid)) && get(/databases/$(database)/documents/users/$(uid)).data.role == 'student')
+                  || (exists(/databases/$(database)/documents/users/$(uid)) && get(/databases/$(database)/documents/users/$(uid)).data.publicProfile == true);
+      
+      // Owner can create/update their own profile.
+      // - Create: requires valid email OR phoneNumber if provided
+      // - Update: prevents role/isPremium privilege escalation
+      allow create: if isOwner(uid)
+                    && request.resource.data.uid == uid
+                    && (
+                      (request.resource.data.email is string && validateEmail(request.resource.data.email))
+                      || (request.resource.data.phoneNumber is string && validatePhone(request.resource.data.phoneNumber))
+                      || (request.resource.data.email == null && request.resource.data.phoneNumber == null)
+                    );
+
+      allow update: if isOwner(uid)
+                    && request.resource.data.uid == uid
+                    && request.resource.data.role == resource.data.role
+                    && request.resource.data.isPremium == resource.data.isPremium;
+
+      allow delete: if isOwner(uid) || isAdmin();
+      
+      // ==================== USER SUBCOLLECTIONS ====================
+      
+      match /learning/{document=**} {
+        allow read, write: if isOwner(uid) || isAdmin();
+      }
+      
+      match /achievements/{document=**} {
+        allow read: if isOwner(uid) || isAdmin() || (isTeacher() && get(/databases/$(database)/documents/users/$(uid)).data.role == 'student');
+        allow write: if isOwner(uid) || isAdmin();
+      }
+      
+      match /settings/{document=**} {
+        allow read, write: if isOwner(uid) || isAdmin();
+      }
+      
+      match /schedule/{document=**} {
+        allow read, write: if isOwner(uid) || isAdmin();
+      }
+      
+      match /bookmarks/{document=**} {
+        allow read, write: if isOwner(uid) || isAdmin();
+      }
+
+      match /submissions/{document=**} {
+        allow read: if isOwner(uid) || isTeacher() || isAdmin();
+        allow write: if isOwner(uid) || isAdmin();
+      }
+    }
+    
+    // ==================== TASKS COLLECTION ====================
+    
     match /tasks/{taskId} {
-      allow read, write: if request.auth != null;
+      allow read, write: if isAuthenticated();
     }
     
-    // Chat history can be read and written by authenticated users
+    // ==================== CHAT HISTORY COLLECTION ====================
+    
     match /chats/{userId} {
-      allow read, write: if request.auth != null;
+      allow read, write: if isAuthenticated();
     }
+    
+    // ==================== AIVY COLLECTIONS ====================
     
     // Aivy user profiles - users can read/write their own profile
     match /aivyUsers/{userId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+      allow read, write: if isOwner(userId);
     }
     
     // Aivy chat history - users can read/write their own chat messages
     match /aivyChats/{userId}/messages/{messageId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+      allow read, write: if isOwner(userId);
+    }
+    
+    // ==================== CURRICULUM COLLECTION ====================
+    
+    match /curriculum/{document=**} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+    
+    // ==================== ACHIEVEMENTS CATALOG ====================
+    
+    match /achievementsCatalog/{document=**} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+    
+    // ==================== SETTINGS & CONFIG ====================
+    
+    match /config/{document=**} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+    
+    // ==================== ANALYTICS ====================
+    
+    match /analytics/{uid} {
+      allow write: if isOwner(uid);
+      allow read: if isOwner(uid) || isTeacher() || isAdmin();
+    }
+    
+    // ==================== NOTIFICATIONS ====================
+    
+    match /notifications/{uid} {
+      allow read, write: if isOwner(uid) || isAdmin();
+      allow create: if isAuthenticated();
+    }
+    
+    // ==================== DENY BY DEFAULT ====================
+    
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }
