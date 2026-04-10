@@ -649,9 +649,21 @@ const App: React.FC = () => {
   const handleLoadAivyProfile = async () => {
     try {
       const profile = await getUserProfile();
-      if (profile) {
+      if (profile && profile.preferences) {
         setAivyUserProfile(profile);
         setAivyPreferences(profile.preferences);
+      } else {
+        // Set default preferences if profile doesn't exist
+        const defaultPrefs = {
+          learningStyle: 'visual' as const,
+          studyGoal: '',
+          studyTime: '30 phút/ngày',
+          experienceLevel: 'beginner' as const,
+          interests: [] as string[],
+          preferredLanguage: 'vi' as const,
+          personality: 'friendly' as const
+        };
+        setAivyPreferences(defaultPrefs);
       }
     } catch (error) {
       console.error('Error loading Aivy profile:', error);
@@ -1551,7 +1563,7 @@ const App: React.FC = () => {
                               
                               <div className="grid gap-2">
                                 <label className="text-[10px] font-bold text-slate-500 uppercase ml-1">Phong cách Aivy</label>
-                                <select 
+                                <select
                                   value={aivyPreferences.personality}
                                   onChange={(e) => setAivyPreferences({...aivyPreferences, personality: e.target.value as any})}
                                   className="w-full bg-slate-950/50 border border-white/5 rounded-2xl px-5 py-4 text-sm font-bold focus:ring-1 focus:ring-purple-500/50 outline-none transition-all"
@@ -1560,6 +1572,17 @@ const App: React.FC = () => {
                                   <option value="professional">Chuyên nghiệp (Professional)</option>
                                   <option value="casual">Tự nhiên (Casual)</option>
                                 </select>
+                              </div>
+
+                              <div className="grid gap-2">
+                                <label className="text-[10px] font-bold text-slate-500 uppercase ml-1">Sở thích (ngăn cách bằng dấu phẩy)</label>
+                                <input
+                                  type="text"
+                                  value={aivyPreferences.interests.join(', ')}
+                                  onChange={(e) => setAivyPreferences({...aivyPreferences, interests: e.target.value.split(',').map(s => s.trim()).filter(s => s)})}
+                                  placeholder="Ví dụ: lập trình, tiếng Anh, thiết kế"
+                                  className="w-full bg-slate-950/50 border border-white/5 rounded-2xl px-5 py-4 text-sm font-bold focus:ring-1 focus:ring-purple-500/50 outline-none transition-all"
+                                />
                               </div>
                               
                               <button 

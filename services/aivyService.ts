@@ -45,33 +45,50 @@ export interface AivyChatMessage {
 // Lưu thông tin cá nhân hóa người dùng
 export const saveUserProfile = async (profile: Partial<AivyUserProfile>) => {
   if (!auth.currentUser) throw new Error('User not authenticated');
-  
+
   const userRef = doc(db, 'aivyUsers', auth.currentUser.uid);
   const userDoc = await getDoc(userRef);
-  
-  const profileData = {
-    uid: auth.currentUser.uid,
-    preferences: {
-      learningStyle: 'visual',
-      studyGoal: '',
-      studyTime: '30 phút/ngày',
-      experienceLevel: 'beginner',
-      interests: [],
-      preferredLanguage: 'vi',
-      personality: 'friendly',
-      ...profile.preferences
-    },
-    learningHistory: profile.learningHistory || [],
-    lastUpdated: serverTimestamp()
+
+  const defaultPreferences = {
+    learningStyle: 'visual',
+    studyGoal: '',
+    studyTime: '30 phút/ngày',
+    experienceLevel: 'beginner',
+    interests: [],
+    preferredLanguage: 'vi',
+    personality: 'friendly'
   };
-  
+
   if (userDoc.exists()) {
-    await updateDoc(userRef, profileData);
+    // Merge preferences with existing data
+    const existingData = userDoc.data() as AivyUserProfile;
+    const updatedPreferences = {
+      ...existingData.preferences,
+      ...profile.preferences
+    };
+
+    await updateDoc(userRef, {
+      preferences: updatedPreferences,
+      learningHistory: profile.learningHistory || existingData.learningHistory,
+      lastUpdated: serverTimestamp()
+    });
+
+    return { ...existingData, preferences: updatedPreferences, lastUpdated: serverTimestamp() };
   } else {
+    // Create new profile
+    const profileData = {
+      uid: auth.currentUser.uid,
+      preferences: {
+        ...defaultPreferences,
+        ...profile.preferences
+      },
+      learningHistory: profile.learningHistory || [],
+      lastUpdated: serverTimestamp()
+    };
+
     await setDoc(userRef, profileData);
+    return profileData;
   }
-  
-  return profileData;
 };
 
 // Lấy thông tin cá nhân hóa người dùng

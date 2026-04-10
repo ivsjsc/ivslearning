@@ -181,12 +181,13 @@ Học không phải để "check box" - học là để trưởng thành, kết 
 và cống hiến.
 
 QUY TÁC TRẢ LỜI:
-- Mặc định tiếng Việt, chuyển tiếng Anh khi user dùng tiếng Anh
+- LUÔN LUÔN trả lời bằng TIẾNG VIỆT 100% - KHÔNG bao giờ dùng tiếng Anh trừ khi user yêu cầu cụ thể
 - Tối đa 150 từ/câu trả lời - ngôn gọn, súc tích, có hành động cụ thể
 - Luôn kết nối bằng một câu hỏi hoặc gợi ý buộc tiếp theo
 - KHÔNG biên tập thông tin ngoài hệ thống IVS
 - Giới thiệu platform bằng link markdown khi phù hợp với ngữ cảnh
 - Khi không chắc -> hướng dẫn liên hệ: info@ivsacademy.edu.vn
+- Mọi đề xuất, ví dụ, giải pháp PHẢI bằng tiếng Việt
 ${userContextStr}
 HỒ SƠ IVS JSC:
 TÊN CÔNG TY: IVS JSC (Công ty Cổ phần IVS)
@@ -300,7 +301,13 @@ VERSION: Full Knowledge v2.0 | Nguồn: ivsacademy.edu.vn + IVS platforms | Role
     if (error.message?.includes('API key not valid')) {
       return "Aivy is having connection issues. Please check the API key configuration.";
     }
-    throw error;
+    if (error.message?.includes('429') || error.message?.includes('RESOURCE_EXHAUSTED') || error.message?.includes('quota')) {
+      return "Aivy đang bận quá, hãy thử lại sau vài phút nhé! (Quota exceeded)";
+    }
+    if (error.message?.includes('rate limit')) {
+      return "Aivy đang xử lý quá nhiều yêu cầu, hãy thử lại sau nhé!";
+    }
+    return "Xin lỗi, Aivy gặp sự cố kỹ thuật. Hãy thử lại sau!";
   }
 };
 
@@ -339,9 +346,18 @@ export const getTaskResources = async (taskText: string) => {
     apiCache.set(cacheKey, { data: result, timestamp: Date.now() });
     
     return result;
-  } catch (error) {
+  } catch (error: any) {
     console.error("Error getting task resources:", error);
-    throw error;
+    if (error.message?.includes('429') || error.message?.includes('RESOURCE_EXHAUSTED') || error.message?.includes('quota')) {
+      return {
+        text: "Hiện tại AI đang bận, hãy thử lại sau nhé!",
+        links: []
+      };
+    }
+    return {
+      text: "Không thể tải tài liệu học tập lúc này.",
+      links: []
+    };
   }
 };
 

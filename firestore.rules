@@ -13,9 +13,9 @@ service cloud.firestore {
     }
 
     function isTeacher() {
-      return isAuthenticated() && 
+      return isAuthenticated() &&
              exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
-             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'teacher';
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'educator';
     }
     
     function isAdmin() {
@@ -49,7 +49,7 @@ service cloud.firestore {
       }
       
       match /achievements/{document=**} {
-        allow read: if isOwner(uid) || isAdmin() || (isTeacher() && get(/databases/$(database)/documents/users/$(uid)).data.role == 'student');
+        allow read: if isOwner(uid) || isAdmin() || (isTeacher() && get(/databases/$(database)/documents/users/$(uid)).data.role == 'learner');
         allow write: if isOwner(uid) || isAdmin();
       }
       
@@ -72,38 +72,50 @@ service cloud.firestore {
     }
     
     // ==================== TASKS COLLECTION ====================
-    
+
     match /tasks/{taskId} {
-      allow read, write: if isAuthenticated();
+      // Users can read/write their own tasks, admin can read/write all
+      allow read: if isAuthenticated() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow write: if isAuthenticated() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isAuthenticated();
+      allow delete: if isAuthenticated() && (resource.data.userId == request.auth.uid || isAdmin());
     }
     
     // ==================== CHAT HISTORY COLLECTION ====================
-    
+
     match /chats/{userId} {
-      allow read, write: if isAuthenticated();
+      // Users can read/write their own chats, admin can read/write all
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      allow write: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      allow create: if isAuthenticated() && request.auth.uid == userId;
+      allow delete: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
     }
     
     // ==================== AIVY COLLECTIONS ====================
-    
-    // Aivy user profiles - simplified permissions
+
+    // Aivy user profiles - users can manage their own profile
     match /aivyUsers/{userId} {
-      allow read, write: if isAuthenticated() && request.auth.uid == userId;
-      allow create: if isAuthenticated();
+      allow read: if isAuthenticated() && request.auth.uid == userId;
+      allow write: if isAuthenticated() && request.auth.uid == userId;
+      allow create: if isAuthenticated(); // Allow any authenticated user to create their profile
       allow update: if isAuthenticated() && request.auth.uid == userId;
       allow delete: if isAuthenticated() && request.auth.uid == userId;
     }
-    
-    // Aivy chat history collection - simplified permissions
+
+    // Aivy chat history - users can manage their own chat
     match /aivyChats/{userId} {
-      allow read, write: if isAuthenticated() && request.auth.uid == userId;
-      allow create: if isAuthenticated();
+      allow read: if isAuthenticated() && request.auth.uid == userId;
+      allow write: if isAuthenticated() && request.auth.uid == userId;
+      allow create: if isAuthenticated() && request.auth.uid == userId;
       allow update: if isAuthenticated() && request.auth.uid == userId;
       allow delete: if isAuthenticated() && request.auth.uid == userId;
-      
+
       // Messages subcollection
       match /messages/{messageId} {
-        allow read, write: if isAuthenticated() && request.auth.uid == userId;
+        allow read: if isAuthenticated() && request.auth.uid == userId;
+        allow write: if isAuthenticated() && request.auth.uid == userId;
         allow create: if isAuthenticated() && request.auth.uid == userId;
+        allow update: if isAuthenticated() && request.auth.uid == userId;
         allow delete: if isAuthenticated() && request.auth.uid == userId;
       }
     }
@@ -120,20 +132,20 @@ service cloud.firestore {
     }
     
     // ==================== COURSES COLLECTION ====================
-    
+
     match /courses/{courseId} {
       // Published courses are readable by authenticated users
       // Educators can read/write their own courses
       // Admin can read/write all courses
-      allow read: if isAuthenticated() && 
-                  (resource.data.status == 'published' || 
-                   isOwner(resource.data.educatorId) || 
+      allow read: if isAuthenticated() &&
+                  (resource.data.status == 'published' ||
+                   (resource.data.educatorId != null && request.auth.uid == resource.data.educatorId) ||
                    isAdmin());
-      
+
       allow create: if isAuthenticated(); // Only authenticated users can create courses
-      
-      allow update: if isOwner(resource.data.educatorId) || isAdmin();
-      allow delete: if isOwner(resource.data.educatorId) || isAdmin();
+
+      allow update: if (resource.data.educatorId != null && request.auth.uid == resource.data.educatorId) || isAdmin();
+      allow delete: if (resource.data.educatorId != null && request.auth.uid == resource.data.educatorId) || isAdmin();
     }
     
     // ==================== CURRICULUM COLLECTION ====================
