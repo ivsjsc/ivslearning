@@ -21,8 +21,8 @@ const StatsDashboardComponent: React.FC<StatsDashboardProps> = ({ tasks }) => {
   return (
     <div className="bg-slate-900 border border-slate-800 p-4 rounded-2xl shadow-xl">
       <h3 className="text-sm font-bold text-slate-400 uppercase tracking-widest mb-4">Mastery Stats</h3>
-      <div className="h-[180px] w-full">
-        <ResponsiveContainer width="100%" height="100%">
+      <div className="h-[180px] w-full min-h-[180px]">
+        <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
           <PieChart>
             <Pie
               data={data}
@@ -37,7 +37,7 @@ const StatsDashboardComponent: React.FC<StatsDashboardProps> = ({ tasks }) => {
                 <Cell key={`cell-${index}`} fill={entry.color} />
               ))}
             </Pie>
-            <Tooltip 
+            <Tooltip
               contentStyle={{ backgroundColor: '#1e293b', border: '1px solid #334155', borderRadius: '8px' }}
               itemStyle={{ color: '#f1f5f9' }}
             />

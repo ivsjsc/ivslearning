@@ -93,30 +93,18 @@ service cloud.firestore {
     
     // ==================== AIVY COLLECTIONS ====================
 
-    // Aivy user profiles - users can manage their own profile
+    // Aivy user profiles - simplified: authenticated users can manage their own data, admin can access all
     match /aivyUsers/{userId} {
-      allow read: if isAuthenticated() && request.auth.uid == userId;
-      allow write: if isAuthenticated() && request.auth.uid == userId;
-      allow create: if isAuthenticated(); // Allow any authenticated user to create their profile
-      allow update: if isAuthenticated() && request.auth.uid == userId;
-      allow delete: if isAuthenticated() && request.auth.uid == userId;
+      allow read, write, create, update, delete: if (isAuthenticated() && request.auth.uid == userId) || isAdmin();
     }
 
-    // Aivy chat history - users can manage their own chat
+    // Aivy chat history - simplified: authenticated users can manage their own chat, admin can access all
     match /aivyChats/{userId} {
-      allow read: if isAuthenticated() && request.auth.uid == userId;
-      allow write: if isAuthenticated() && request.auth.uid == userId;
-      allow create: if isAuthenticated() && request.auth.uid == userId;
-      allow update: if isAuthenticated() && request.auth.uid == userId;
-      allow delete: if isAuthenticated() && request.auth.uid == userId;
+      allow read, write, create, update, delete: if (isAuthenticated() && request.auth.uid == userId) || isAdmin();
 
-      // Messages subcollection
+      // Messages subcollection - simplified with admin access
       match /messages/{messageId} {
-        allow read: if isAuthenticated() && request.auth.uid == userId;
-        allow write: if isAuthenticated() && request.auth.uid == userId;
-        allow create: if isAuthenticated() && request.auth.uid == userId;
-        allow update: if isAuthenticated() && request.auth.uid == userId;
-        allow delete: if isAuthenticated() && request.auth.uid == userId;
+        allow read, write, create, update, delete: if (isAuthenticated() && request.auth.uid == userId) || isAdmin();
       }
     }
     

@@ -108,29 +108,38 @@ export const getUserProfile = async (): Promise<AivyUserProfile | null> => {
 // Lưu tin nhắn chat
 export const saveChatMessage = async (message: Omit<AivyChatMessage, 'id' | 'userId'>) => {
   if (!auth.currentUser) throw new Error('User not authenticated');
-  
+
   const chatRef = doc(db, 'aivyChats', auth.currentUser.uid, 'messages', `${Date.now()}`);
-  
+
   const chatMessage: AivyChatMessage = {
     ...message,
     id: `${Date.now()}`,
     userId: auth.currentUser.uid
   };
-  
+
+  console.log('Saving chat message:', chatMessage);
   await setDoc(chatRef, chatMessage);
+  console.log('Chat message saved successfully');
   return chatMessage;
 };
 
 // Lấy lịch sử chat
 export const getChatHistory = async (): Promise<AivyChatMessage[]> => {
-  if (!auth.currentUser) return [];
-  
+  if (!auth.currentUser) {
+    console.log('No authenticated user, returning empty chat history');
+    return [];
+  }
+
+  console.log('Loading chat history for user:', auth.currentUser.uid);
+
   // Lấy messages từ subcollection
   const messagesRef = collection(db, 'aivyChats', auth.currentUser.uid, 'messages');
-  const q = query(messagesRef, orderBy('timestamp', 'desc'), limit(100));
-  
+  const q = query(messagesRef, orderBy('timestamp', 'asc'), limit(100));
+
   const querySnapshot = await getDocs(q);
-  return querySnapshot.docs.map(doc => doc.data() as AivyChatMessage);
+  const messages = querySnapshot.docs.map(doc => doc.data() as AivyChatMessage);
+  console.log('Loaded chat history:', messages.length, 'messages');
+  return messages;
 };
 
 // Xóa lịch sử chat
