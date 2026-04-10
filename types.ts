@@ -65,6 +65,7 @@ export interface EcoApp {
   name: string;
   url: string;
   icon: string;
+  thumbnail?: string;
   desc: string;
   tagline?: string;
   category: string;

@@ -45,7 +45,7 @@ const CourseCardComponent: React.FC<CourseCardProps> = ({ course, onEnroll }) =>
             onClick={() => onEnroll(course)}
             className="ivs-button flex items-center gap-2 text-xs font-black uppercase tracking-tighter px-4 py-2 active:scale-95"
           >
-            Enroll <ArrowRight size={14} />
+            Đăng Ký <ArrowRight size={14} />
           </button>
         </div>
       </div>

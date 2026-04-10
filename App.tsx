@@ -117,6 +117,7 @@ const IVS_ECOSYSTEM = [
     name: "IVS English Mastery: Communication",
     url: "https://ilearners.web.app/",
     icon: "/images/logo/elearners.png",
+    thumbnail: "/images/logo/elearners.png",
     tagline: "Luyện giao tiếp tiếng Anh chuyên sâu",
     desc: "Ứng dụng luyện giao tiếp tiếng Anh với các bài tập thực tế, hội thoại và tình huống giao tiếp đa dạng.",
     category: "Learning"
@@ -275,9 +276,12 @@ const App: React.FC = () => {
   const authMenuRef = useRef<HTMLDivElement>(null);
 
   // Helper to render icon (emoji or image)
-  const renderIcon = (icon: string) => {
+  const renderIcon = (icon: string, thumbnail?: string) => {
+    if (thumbnail && (thumbnail.startsWith('/') || thumbnail.startsWith('http'))) {
+      return <img src={thumbnail} alt="" className="w-16 h-16 object-contain group-hover:scale-110 transition-transform duration-500 rounded-xl" />;
+    }
     if (icon.startsWith('/') || icon.startsWith('http')) {
-      return <img src={icon} alt="" className="w-16 h-16 object-contain group-hover:scale-110 transition-transform duration-500" />;
+      return <img src={icon} alt="" className="w-16 h-16 object-contain group-hover:scale-110 transition-transform duration-500 rounded-xl" />;
     }
     return <span className="text-4xl group-hover:scale-110 transition-transform duration-500">{icon}</span>;
   };
@@ -708,14 +712,13 @@ const App: React.FC = () => {
   const progressPercent = tasks.length > 0 ? Math.round((tasks.filter(t => t.completed).length / tasks.length) * 100) : 0;
 
   const navigation = [
-    { id: 'dashboard', label: 'Hub', icon: LayoutDashboard, public: true },
-    { id: 'explore', label: 'Vault', icon: Search, public: true },
-    { id: 'missions', label: 'Mission', icon: Target, public: false, role: UserRole.LEARNER },
+    { id: 'dashboard', label: 'Trang Chủ', icon: LayoutDashboard, public: true },
+    { id: 'explore', label: 'Khám Phá', icon: Search, public: true },
+    { id: 'missions', label: 'Nhiệm Vụ', icon: Target, public: false, role: UserRole.LEARNER },
     { id: 'studio', label: 'Studio', icon: MonitorPlay, public: false, role: UserRole.EDUCATOR },
-    { id: 'admin', label: 'Control', icon: ShieldCheck, public: false, role: UserRole.ADMIN },
-    { id: 'analytics', label: 'Stats', icon: BarChart3, public: true },
-    { id: 'ecosystem', label: 'Apps', icon: Grid2X2, public: true },
-    { id: 'settings', label: 'Profile', icon: UserIcon, public: false },
+    { id: 'analytics', label: 'Thống Kê', icon: BarChart3, public: false, role: UserRole.LEARNER },
+    { id: 'ecosystem', label: 'Hệ Sinh Thái', icon: Grid2X2, public: true },
+    { id: 'settings', label: 'Cài Đặt', icon: Settings, public: false, role: UserRole.LEARNER }
   ].filter(nav => nav.public || (currentUser && (currentUser.role === UserRole.ADMIN || !nav.role || nav.role === currentUser.role)));
 
   if (loadingAuth) return (
@@ -858,7 +861,7 @@ const App: React.FC = () => {
                         type="email" 
                         value={linkEmail}
                         onChange={(e) => setLinkEmail(e.target.value)}
-                        placeholder="your@email.com"
+                        placeholder="email@example.com"
                         className="w-full bg-slate-950/50 border border-white/5 rounded-2xl px-5 py-4 text-sm font-bold focus:ring-1 focus:ring-orange-500/50 outline-none transition-all"
                       />
                     </div>
@@ -888,36 +891,90 @@ const App: React.FC = () => {
         <div className="p-6 md:p-12 max-w-7xl mx-auto w-full relative z-10">
           {activeTab === 'dashboard' && (
             <div className="space-y-12 animate-in fade-in slide-in-from-bottom-6 duration-700">
-              {/* Main Banner */}
+              {/* Mission & Vision Banner */}
               <div className="glass-card p-8 md:p-14 rounded-[2.5rem] relative overflow-hidden shadow-2xl gradient-bg">
-                <div className="absolute top-0 right-0 w-72 h-72 bg-orange-500/10 blur-[110px] rounded-full"></div>
-                <div className="absolute bottom-0 left-0 w-72 h-72 bg-sky-500/10 blur-[110px] rounded-full"></div>
+                <div className="absolute top-0 right-0 w-96 h-96 bg-orange-500/10 blur-[140px] rounded-full"></div>
+                <div className="absolute bottom-0 left-0 w-96 h-96 bg-blue-500/10 blur-[140px] rounded-full"></div>
                 <div className="relative z-10">
-                  <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-[0.52em] mb-4">IVS Learning Core Node</p>
-                  <h3 className="text-4xl md:text-7xl font-black tracking-tight text-white leading-[0.88] mb-6 max-w-4xl">
-                    HỆ SINH THÁI <span className="text-gradient">TRI THỨC</span> <br/> CHO TƯƠNG LAI
+                  <p className="text-[10px] font-semibold text-orange-400 uppercase tracking-[0.52em] mb-4">Mục Tiêu & Định Hướng Phát Triển</p>
+                  <h3 className="text-3xl md:text-6xl font-black tracking-tight text-white leading-[0.92] mb-6 max-w-5xl">
+                    <span className="text-gradient">IVS LEARNING</span> - Nền Tảng <br/> <span className="text-orange-400">Kết Nối Tri Thức</span> Cho Học Sinh Việt
                   </h3>
-                  <div className="flex flex-wrap items-center gap-4 mt-8">
-                     <div className="ivs-card px-6 py-3 backdrop-blur-md">
-                        <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest mb-1">Tiến độ cá nhân</p>
-                        <p className="text-lg font-black text-white">{progressPercent}% hoàn thành</p>
-                     </div>
+                  <p className="text-sm md:text-base text-slate-300 font-medium leading-relaxed max-w-3xl mb-8">
+                    Chúng tôi sứ mệnh mang đến những khóa học đơn giản, chất lượng, dễ tiếp cận cho mọi học sinh và sinh viên Việt Nam. Mỗi người có đam mê đều có thể chia sẻ kiến thức và trở thành Educator.
+                  </p>
+                  <div className="flex flex-wrap gap-4">
+                    <div className="ivs-card px-6 py-3 backdrop-blur-md border-l-4 border-orange-500">
+                      <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest mb-1">Đơn giản & Chất lượng</p>
+                      <p className="text-sm font-black text-white">Khóa học dễ hiểu</p>
+                    </div>
+                    <div className="ivs-card px-6 py-3 backdrop-blur-md border-l-4 border-blue-500">
+                      <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest mb-1">Dễ tiếp cận</p>
+                      <p className="text-sm font-black text-white">Giá học sinh viên</p>
+                    </div>
+                    <div className="ivs-card px-6 py-3 backdrop-blur-md border-l-4 border-purple-500">
+                      <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest mb-1">Mọi người đều dạy</p>
+                      <p className="text-sm font-black text-white">Đăng ký Educator</p>
+                    </div>
                   </div>
                 </div>
               </div>
 
-              {/* Course Categories Showcase */}
+              {/* Educator CTA */}
+              <div className="bg-gradient-to-r from-orange-500/10 to-blue-500/10 border border-orange-500/20 rounded-[2.5rem] p-8 md:p-12 relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-64 h-64 bg-orange-500/20 blur-[100px] rounded-full"></div>
+                <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-3 mb-4">
+                      <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-orange-500 to-red-500 flex items-center justify-center">
+                        <GraduationCap size={24} className="text-white" />
+                      </div>
+                      <h4 className="text-2xl md:text-3xl font-black uppercase tracking-tight text-white">
+                        Trở Thành Educator
+                      </h4>
+                    </div>
+                    <p className="text-slate-300 text-sm font-medium leading-relaxed mb-6 max-w-xl">
+                      Bạn có đam mê muốn chia sẻ kiến thức? Đăng ký trở thành Educator ngay hôm nay! Quy trình xét duyệt đơn giản, minh bạch. Tạo khóa học và tiếp cận hàng ngàn học viên Việt Nam.
+                    </p>
+                    <button 
+                      onClick={() => {
+                        if (!currentUser) {
+                          setIsAuthMenuOpen(true);
+                        } else {
+                          // TODO: Open Educator Application Form
+                          alert('Tính năng đăng ký Educator đang được phát triển. Vui lòng liên hệ info@ivsacademy.edu.vn');
+                        }
+                      }}
+                      className="ivs-button px-8 py-4 rounded-2xl font-black uppercase text-sm tracking-widest flex items-center gap-2"
+                    >
+                      Đăng Ký Ngay <Rocket size={18} />
+                    </button>
+                  </div>
+                  <div className="hidden md:block">
+                    <img src="/images/logo/elearners.png" alt="Educator" className="w-48 h-48 object-contain opacity-50" />
+                  </div>
+                </div>
+              </div>
+
+              {/* Course Discovery */}
               <div className="space-y-8">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div>
-                    <h4 className="text-xl md:text-2xl font-black uppercase tracking-tight text-white">Chương trình đào tạo</h4>
-                    <p className="text-slate-400 text-xs font-semibold uppercase tracking-[0.32em]">Khám phá các lộ trình chuyên sâu</p>
+                    <h4 className="text-xl md:text-2xl font-black uppercase tracking-tight text-white">Tìm Khóa Học</h4>
+                    <p className="text-slate-400 text-xs font-semibold uppercase tracking-[0.32em]">Khám phá các khóa học từ Educators Việt Nam</p>
                   </div>
-                  <button onClick={() => setActiveTab('explore')} className="ivs-button-secondary flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.24em]">
-                    Xem tất cả <Rocket size={14} />
-                  </button>
+                  <div className="flex gap-3">
+                    <input 
+                      type="text" 
+                      placeholder="Tìm khóa học, Educator..."
+                      className="ivs-input w-full md:w-80"
+                    />
+                    <button className="ivs-button px-6 py-3 rounded-xl flex items-center gap-2">
+                      <Search size={16} /> Tìm Kiếm
+                    </button>
+                  </div>
                 </div>
-                
+
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   {LEARNING_NODES.map((node) => (
                     <div
@@ -932,22 +989,22 @@ const App: React.FC = () => {
                       <h3 className="text-2xl font-black uppercase tracking-tight text-white mb-4 text-gradient">{node.title}</h3>
                       <p className="text-xs text-slate-300/80 font-medium leading-relaxed mb-6">{node.desc}</p>
                       <div className="flex items-center gap-2 text-[9px] font-semibold uppercase tracking-[0.26em] text-slate-100 opacity-70 group-hover:opacity-100 transition-opacity">
-                        Explore Node <ChevronUp className="rotate-90" size={12} />
+                        Khám Phá <ChevronUp className="rotate-90" size={12} />
                       </div>
                     </div>
                   ))}
                 </div>
               </div>
 
-              {/* Action Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-8">
+              {/* Stats & Progress */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div className="ivs-card p-8 rounded-[2rem] backdrop-blur-md relative group overflow-hidden">
                   <h3 className="text-sm md:text-base font-black mb-8 flex items-center gap-3 uppercase tracking-[0.28em]"><Zap size={20} className="text-orange-400" /> AI Roadmapper</h3>
                   <form onSubmit={(e) => { e.preventDefault(); handleGenerate(); }} className="space-y-5">
                     <input type="text" value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="Nhập từ khóa (ví dụ: AI, React)..." className="ivs-input py-5 px-8 text-sm font-semibold" />
                     <button onClick={handleGenerate} disabled={generating} className="ivs-button w-full py-5 rounded-2xl flex items-center justify-center gap-3 uppercase text-sm font-black disabled:opacity-50">
                       {generating ? <RefreshCcw size={20} className="animate-spin" /> : <Sparkles size={20} />}
-                      {generating ? "Initializing..." : "Run Protocol"}
+                      {generating ? "Đang khởi tạo..." : "Tạo Lộ Trình"}
                     </button>
                   </form>
                   {!currentUser && <div className="absolute inset-0 bg-slate-950/70 backdrop-blur-[2px] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
@@ -1546,7 +1603,7 @@ const App: React.FC = () => {
                     {IVS_ECOSYSTEM.filter(app => app.category === 'Education Center').map((app, i) => (
                       <a key={`edu-${i}`} href={app.url} target="_blank" rel="noopener noreferrer" className="bg-gradient-to-br from-blue-500/[0.1] to-purple-500/[0.1] border-2 border-blue-500/50 p-8 rounded-[2.5rem] hover:border-blue-500 transition-all group relative overflow-hidden col-span-1 sm:col-span-2 lg:col-span-1">
                         <div className="absolute top-0 right-0 p-4 opacity-0 group-hover:opacity-100 transition-opacity"><ExternalLink size={16} className="text-blue-500" /></div>
-                        {renderIcon(app.icon)}
+                        {renderIcon(app.icon, app.thumbnail)}
                         <h4 className="text-lg font-black group-hover:text-blue-400 transition-colors uppercase tracking-tight">{app.name}</h4>
                         {app.tagline && (
                           <p className="text-[11px] text-blue-400 mt-2 font-semibold">{app.tagline}</p>
@@ -1568,7 +1625,7 @@ const App: React.FC = () => {
                     {IVS_ECOSYSTEM.filter(app => app.category !== 'Education Center').map((app, i) => (
                       <a key={`other-${i}`} href={app.url} target="_blank" rel="noopener noreferrer" className="bg-slate-900/50 border border-slate-800 p-8 rounded-[2.5rem] hover:border-orange-500 transition-all group relative overflow-hidden">
                         <div className="absolute top-0 right-0 p-4 opacity-0 group-hover:opacity-100 transition-opacity"><ExternalLink size={16} className="text-orange-500" /></div>
-                        {renderIcon(app.icon)}
+                        {renderIcon(app.icon, app.thumbnail)}
                         <h4 className="text-lg font-black group-hover:text-orange-500 transition-colors uppercase tracking-tight">{app.name}</h4>
                         {app.tagline && (
                           <p className="text-[11px] text-slate-400 mt-2 font-semibold">{app.tagline}</p>
@@ -1582,7 +1639,7 @@ const App: React.FC = () => {
                   IVS_ECOSYSTEM.filter(app => ecoFilter === "All" || app.category === ecoFilter).map((app, i) => (
                     <a key={i} href={app.url} target="_blank" rel="noopener noreferrer" className={`bg-slate-900/50 border ${app.category === 'Education Center' ? 'border-blue-500/30' : 'border-slate-800'} p-8 rounded-[2.5rem] hover:${app.category === 'Education Center' ? 'border-blue-500' : 'border-orange-500'} transition-all group relative overflow-hidden ${app.category === 'Education Center' ? 'col-span-1 sm:col-span-2 lg:col-span-1' : ''}`}>
                       <div className="absolute top-0 right-0 p-4 opacity-0 group-hover:opacity-100 transition-opacity"><ExternalLink size={16} className={app.category === 'Education Center' ? 'text-blue-500' : 'text-orange-500'} /></div>
-                      {renderIcon(app.icon)}
+                      {renderIcon(app.icon, app.thumbnail)}
                       <h4 className={`text-lg font-black group-hover:${app.category === 'Education Center' ? 'text-blue-400' : 'text-orange-500'} transition-colors uppercase tracking-tight`}>{app.name}</h4>
                       {app.tagline && (
                         <p className="text-[11px] text-slate-400 mt-2 font-semibold">{app.tagline}</p>
@@ -1661,7 +1718,7 @@ const App: React.FC = () => {
           </div>
           <form onSubmit={handleAivyChat} className="p-6 border-t border-white/10 bg-slate-900/50">
             <div className="relative">
-              <input type="text" value={aivyInput} onChange={(e) => setAivyInput(e.target.value)} placeholder="Ask Aivy anything..." className="w-full bg-slate-950 border border-white/10 rounded-2xl py-4 pl-6 pr-14 text-sm focus:outline-none focus:ring-1 focus:ring-orange-500/50 font-bold transition-all" />
+              <input type="text" value={aivyInput} onChange={(e) => setAivyInput(e.target.value)} placeholder="Hỏi Aivy bất cứ điều gì..." className="w-full bg-slate-950 border border-white/10 rounded-2xl py-4 pl-6 pr-14 text-sm focus:outline-none focus:ring-1 focus:ring-orange-500/50 font-bold transition-all" />
               <button type="submit" className="absolute right-3 top-1/2 -translate-y-1/2 bg-orange-500 p-2 rounded-xl hover:bg-orange-400"><Send size={16} className="text-black" /></button>
             </div>
           </form>
