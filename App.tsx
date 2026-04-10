@@ -771,7 +771,7 @@ const App: React.FC = () => {
       {/* Sidebar Navigation */}
       <aside className="w-72 border-r border-white/10 bg-slate-950/70 hidden lg:flex flex-col sticky top-0 h-screen backdrop-blur-2xl relative z-10">
         <div className="p-8 flex items-center gap-3">
-          <img src="/images/logo/logo-ivslearning.png" alt="IVS Learning" className="h-10 w-auto" />
+          <img src="/images/logo/logo-ivslearning.png" alt="IVS Learning" className="h-16 w-auto" />
         </div>
         <nav className="flex-1 px-4 space-y-1.5 mt-6">
           {navigation.map(tab => (
@@ -795,7 +795,7 @@ const App: React.FC = () => {
         {/* Header */}
         <header className="h-20 border-b border-white/10 bg-slate-950/55 backdrop-blur-2xl flex items-center justify-between px-6 md:px-10 sticky top-0 z-40">
           <div className="flex items-center gap-4 lg:hidden">
-            <img src="/images/logo/logo-ivslearning.png" alt="IVS Learning" className="h-8 w-auto" />
+            <img src="/images/logo/logo-ivslearning.png" alt="IVS Learning" className="h-12 w-auto" />
           </div>
           <div className="hidden md:flex items-center gap-2">
             <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></div>
@@ -951,7 +951,7 @@ const App: React.FC = () => {
                     </button>
                   </div>
                   <div className="hidden md:block">
-                    <img src="/images/logo/logo-ivslearnig-4educators.png" alt="Educator" className="w-48 h-48 object-contain opacity-50" />
+                    <img src="/images/logo/logo-ivslearning-4educators.png" alt="Educator" className="w-64 h-64 object-contain opacity-70" />
                   </div>
                 </div>
               </div>
