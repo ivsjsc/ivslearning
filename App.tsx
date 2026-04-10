@@ -341,19 +341,23 @@ const App: React.FC = () => {
       }
     } catch (error: any) {
       let errorMsg = 'Neural Link failed';
-      
+
       if (error.code === 'auth/popup-closed-by-user') {
         errorMsg = 'Neural Link was cancelled';
       } else if (error.code === 'auth/unauthorized-domain') {
         errorMsg = 'Domain not authorized. Please contact admin.';
       } else if (error.code === 'auth/popup-blocked') {
         errorMsg = 'Popup blocked. Please allow popups and try again.';
+      } else if (error.code === 'auth/account-exists-with-different-credential') {
+        errorMsg = 'Tài khoản này đã liên kết với phương thức đăng nhập khác. Vui lòng sử dụng phương thức đó.';
+      } else if (error.code === 'auth/cancelled-popup-request') {
+        errorMsg = 'Đăng nhập bị hủy. Vui lòng thử lại.';
       } else if (error.message.includes('Missing or insufficient permissions')) {
         errorMsg = 'Login succeeded but data sync failed. Please try again.';
       } else {
         errorMsg = 'Neural Link failed: ' + error.message;
       }
-      
+
       console.error('Social login error:', error);
       alert(errorMsg);
     }
