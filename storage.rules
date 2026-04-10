@@ -17,5 +17,10 @@ service firebase.storage {
     match /public/{allPaths=**} {
       allow read: if true;
     }
+    
+    // Allow listing of avatars directory for debugging
+    match /avatars {
+      allow read: if true;
+    }
   }
 }
