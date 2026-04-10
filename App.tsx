@@ -27,7 +27,7 @@ const StatsDashboard = lazy(() => import('./components/StatsDashboard'));
 const CourseCard = lazy(() => import('./components/CourseCard'));
 const VirtualTaskList = lazy(() => import('./components/VirtualTaskList'));
 
-import { generateRoadmap, chatWithAivy } from './services/geminiService';
+import { generateRoadmap, chatWithAivy } from './services/multiAIService';
 import {
   saveUserProfile,
   getUserProfile,

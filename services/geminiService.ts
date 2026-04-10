@@ -4,7 +4,7 @@ import { GoogleGenAI, Type } from "@google/genai";
 // Simple in-memory cache for API responses
 const apiCache = new Map<string, { data: any, timestamp: number }>();
 
-const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes
+const CACHE_DURATION = 60 * 60 * 1000; // 1 hour (reduced API calls for free tier)
 
 const ai = new GoogleGenAI({ apiKey: import.meta.env.VITE_GEMINI_API_KEY || 'placeholder_key' });
 

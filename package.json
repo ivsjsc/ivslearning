@@ -13,6 +13,7 @@
     "@types/react-window": "^1.8.8",
     "firebase": "^12.7.0",
     "lucide-react": "^0.562.0",
+    "openai": "^6.34.0",
     "react": "^19.2.3",
     "react-dom": "^19.2.3",
     "react-window": "^2.2.7",
