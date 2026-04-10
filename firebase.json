@@ -60,7 +60,7 @@
     }
   ],
   "hosting": {
-    "site": "ivslearningtop",
+    "site": "ivs-159a7",
     "public": "dist",
     "ignore": [
       "firebase.json",
