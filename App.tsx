@@ -28,6 +28,13 @@ const CourseCard = lazy(() => import('./components/CourseCard'));
 const VirtualTaskList = lazy(() => import('./components/VirtualTaskList'));
 
 import { generateRoadmap, chatWithAivy } from './services/geminiService';
+import { 
+  saveUserProfile, 
+  getUserProfile, 
+  clearChatHistory, 
+  deleteAivyUserData,
+  type AivyUserProfile 
+} from './services/aivyService';
 import ErrorBoundary from './components/ErrorBoundary';
 import LoadingSpinner from './components/LoadingSpinner';
 import Skeleton from './components/Skeleton';
@@ -250,6 +257,19 @@ const App: React.FC = () => {
   const [linkEmail, setLinkEmail] = useState("");
   const [linkPassword, setLinkPassword] = useState("");
   const [uploadingImage, setUploadingImage] = useState(false);
+  
+  // Aivy Settings State
+  const [aivyUserProfile, setAivyUserProfile] = useState<AivyUserProfile | null>(null);
+  const [showAivySettings, setShowAivySettings] = useState(false);
+  const [aivyPreferences, setAivyPreferences] = useState({
+    learningStyle: 'visual' as 'visual' | 'auditory' | 'kinesthetic' | 'reading',
+    studyGoal: '',
+    studyTime: '30 phút/ngày',
+    experienceLevel: 'beginner' as 'beginner' | 'intermediate' | 'advanced',
+    interests: [] as string[],
+    preferredLanguage: 'vi' as 'vi' | 'en',
+    personality: 'friendly' as 'friendly' | 'professional' | 'casual'
+  });
   
   const chatEndRef = useRef<HTMLDivElement>(null);
   const authMenuRef = useRef<HTMLDivElement>(null);
@@ -562,6 +582,65 @@ const App: React.FC = () => {
       alert('Không thể upload ảnh: ' + error.message);
     } finally {
       setUploadingImage(false);
+    }
+  };
+
+  // Aivy Settings Handlers
+  const handleLoadAivyProfile = async () => {
+    try {
+      const profile = await getUserProfile();
+      if (profile) {
+        setAivyUserProfile(profile);
+        setAivyPreferences(profile.preferences);
+      }
+    } catch (error) {
+      console.error('Error loading Aivy profile:', error);
+    }
+  };
+
+  const handleSaveAivyPreferences = async () => {
+    try {
+      await saveUserProfile({ preferences: aivyPreferences });
+      alert('Đã lưu cài đặt Aivy thành công!');
+      setShowAivySettings(false);
+    } catch (error: any) {
+      console.error('Error saving Aivy preferences:', error);
+      alert('Không thể lưu cài đặt: ' + error.message);
+    }
+  };
+
+  const handleClearAivyChat = async () => {
+    if (!confirm('Bạn có chắc muốn xóa toàn bộ lịch sử chat với Aivy?')) return;
+    
+    try {
+      await clearChatHistory();
+      setChatHistory([]);
+      alert('Đã xóa lịch sử chat thành công!');
+    } catch (error: any) {
+      console.error('Error clearing chat history:', error);
+      alert('Không thể xóa lịch sử chat: ' + error.message);
+    }
+  };
+
+  const handleDeleteAivyData = async () => {
+    if (!confirm('Bạn có chắc muốn xóa toàn bộ dữ liệu Aivy? Hành động này không thể hoàn tác!')) return;
+    
+    try {
+      await deleteAivyUserData();
+      setAivyUserProfile(null);
+      setAivyPreferences({
+        learningStyle: 'visual',
+        studyGoal: '',
+        studyTime: '30 phút/ngày',
+        experienceLevel: 'beginner',
+        interests: [],
+        preferredLanguage: 'vi',
+        personality: 'friendly'
+      });
+      alert('Đã xóa toàn bộ dữ liệu Aivy thành công!');
+    } catch (error: any) {
+      console.error('Error deleting Aivy data:', error);
+      alert('Không thể xóa dữ liệu: ' + error.message);
     }
   };
 
@@ -1195,6 +1274,149 @@ const App: React.FC = () => {
                               </button>
                             )}
                           </div>
+                        </div>
+                     </div>
+                     
+                     {/* Aivy Settings Section */}
+                     <div className="p-8 bg-gradient-to-br from-purple-500/[0.05] to-pink-500/[0.05] border border-purple-500/20 rounded-[2.5rem] space-y-4">
+                        <h4 className="text-sm font-black uppercase tracking-[0.2em] text-purple-400 flex items-center gap-2">
+                           <BrainCircuit size={16} /> Aivy AI Settings
+                        </h4>
+                        <p className="text-[11px] text-slate-400 font-medium">
+                           Cá nhân hóa trải nghiệm chat với AI Aivy
+                        </p>
+                        
+                        <div className="space-y-3">
+                          <button 
+                            onClick={handleClearAivyChat}
+                            className="w-full flex items-center justify-between rounded-2xl bg-white/5 px-4 py-3 hover:bg-white/10 transition-colors"
+                          >
+                            <div className="flex items-center gap-3">
+                              <div className="w-8 h-8 rounded-full bg-purple-500/20 flex items-center justify-center">
+                                <MessageSquare size={16} className="text-purple-400" />
+                              </div>
+                              <span className="font-semibold text-white">Xóa lịch sử chat</span>
+                            </div>
+                            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Clear</span>
+                          </button>
+                          
+                          <button 
+                            onClick={() => {
+                              setShowAivySettings(!showAivySettings);
+                              if (!showAivySettings) handleLoadAivyProfile();
+                            }}
+                            className="w-full flex items-center justify-between rounded-2xl bg-white/5 px-4 py-3 hover:bg-white/10 transition-colors"
+                          >
+                            <div className="flex items-center gap-3">
+                              <div className="w-8 h-8 rounded-full bg-purple-500/20 flex items-center justify-center">
+                                <Settings size={16} className="text-purple-400" />
+                              </div>
+                              <span className="font-semibold text-white">Cá nhân hóa Aivy</span>
+                            </div>
+                            <ChevronDown size={16} className={`text-slate-400 transition-transform ${showAivySettings ? 'rotate-180' : ''}`} />
+                          </button>
+                          
+                          {showAivySettings && (
+                            <div className="p-6 bg-slate-950/50 rounded-2xl space-y-4 border border-white/5">
+                              <div className="grid gap-2">
+                                <label className="text-[10px] font-bold text-slate-500 uppercase ml-1">Kiểu học tập</label>
+                                <select 
+                                  value={aivyPreferences.learningStyle}
+                                  onChange={(e) => setAivyPreferences({...aivyPreferences, learningStyle: e.target.value as any})}
+                                  className="w-full bg-slate-950/50 border border-white/5 rounded-2xl px-5 py-4 text-sm font-bold focus:ring-1 focus:ring-purple-500/50 outline-none transition-all"
+                                >
+                                  <option value="visual">Hình ảnh (Visual)</option>
+                                  <option value="auditory">Nghe (Auditory)</option>
+                                  <option value="kinesthetic">Vận động (Kinesthetic)</option>
+                                  <option value="reading">Đọc (Reading)</option>
+                                </select>
+                              </div>
+                              
+                              <div className="grid gap-2">
+                                <label className="text-[10px] font-bold text-slate-500 uppercase ml-1">Mục tiêu học tập</label>
+                                <input 
+                                  type="text"
+                                  value={aivyPreferences.studyGoal}
+                                  onChange={(e) => setAivyPreferences({...aivyPreferences, studyGoal: e.target.value})}
+                                  placeholder="Ví dụ: IELTS 6.0 trong 6 tháng"
+                                  className="w-full bg-slate-950/50 border border-white/5 rounded-2xl px-5 py-4 text-sm font-bold focus:ring-1 focus:ring-purple-500/50 outline-none transition-all"
+                                />
+                              </div>
+                              
+                              <div className="grid gap-2">
+                                <label className="text-[10px] font-bold text-slate-500 uppercase ml-1">Thời gian học mỗi ngày</label>
+                                <select 
+                                  value={aivyPreferences.studyTime}
+                                  onChange={(e) => setAivyPreferences({...aivyPreferences, studyTime: e.target.value})}
+                                  className="w-full bg-slate-950/50 border border-white/5 rounded-2xl px-5 py-4 text-sm font-bold focus:ring-1 focus:ring-purple-500/50 outline-none transition-all"
+                                >
+                                  <option value="15 phút/ngày">15 phút/ngày</option>
+                                  <option value="30 phút/ngày">30 phút/ngày</option>
+                                  <option value="1 giờ/ngày">1 giờ/ngày</option>
+                                  <option value="2 giờ/ngày">2 giờ/ngày</option>
+                                  <option value="Tùy chỉnh">Tùy chỉnh</option>
+                                </select>
+                              </div>
+                              
+                              <div className="grid gap-2">
+                                <label className="text-[10px] font-bold text-slate-500 uppercase ml-1">Trình độ hiện tại</label>
+                                <select 
+                                  value={aivyPreferences.experienceLevel}
+                                  onChange={(e) => setAivyPreferences({...aivyPreferences, experienceLevel: e.target.value as any})}
+                                  className="w-full bg-slate-950/50 border border-white/5 rounded-2xl px-5 py-4 text-sm font-bold focus:ring-1 focus:ring-purple-500/50 outline-none transition-all"
+                                >
+                                  <option value="beginner">Beginner (Mới bắt đầu)</option>
+                                  <option value="intermediate">Intermediate (Trung cấp)</option>
+                                  <option value="advanced">Advanced (Nâng cao)</option>
+                                </select>
+                              </div>
+                              
+                              <div className="grid gap-2">
+                                <label className="text-[10px] font-bold text-slate-500 uppercase ml-1">Ngôn ngữ phản hồi</label>
+                                <select 
+                                  value={aivyPreferences.preferredLanguage}
+                                  onChange={(e) => setAivyPreferences({...aivyPreferences, preferredLanguage: e.target.value as any})}
+                                  className="w-full bg-slate-950/50 border border-white/5 rounded-2xl px-5 py-4 text-sm font-bold focus:ring-1 focus:ring-purple-500/50 outline-none transition-all"
+                                >
+                                  <option value="vi">Tiếng Việt</option>
+                                  <option value="en">English</option>
+                                </select>
+                              </div>
+                              
+                              <div className="grid gap-2">
+                                <label className="text-[10px] font-bold text-slate-500 uppercase ml-1">Phong cách Aivy</label>
+                                <select 
+                                  value={aivyPreferences.personality}
+                                  onChange={(e) => setAivyPreferences({...aivyPreferences, personality: e.target.value as any})}
+                                  className="w-full bg-slate-950/50 border border-white/5 rounded-2xl px-5 py-4 text-sm font-bold focus:ring-1 focus:ring-purple-500/50 outline-none transition-all"
+                                >
+                                  <option value="friendly">Thân thiện (Friendly)</option>
+                                  <option value="professional">Chuyên nghiệp (Professional)</option>
+                                  <option value="casual">Tự nhiên (Casual)</option>
+                                </select>
+                              </div>
+                              
+                              <button 
+                                onClick={handleSaveAivyPreferences}
+                                className="w-full bg-purple-500 text-white px-6 py-4 rounded-2xl font-black uppercase text-sm tracking-widest hover:bg-purple-600 transition-colors"
+                              >
+                                Lưu Cài Đặt
+                              </button>
+                            </div>
+                          )}
+                          
+                          <button 
+                            onClick={handleDeleteAivyData}
+                            className="w-full flex items-center justify-between rounded-2xl bg-red-500/10 border border-red-500/20 px-4 py-3 hover:bg-red-500/20 transition-colors"
+                          >
+                            <div className="flex items-center gap-3">
+                              <div className="w-8 h-8 rounded-full bg-red-500/20 flex items-center justify-center">
+                                <LogOut size={16} className="text-red-400" />
+                              </div>
+                              <span className="font-semibold text-red-400">Xóa toàn bộ dữ liệu Aivy</span>
+                            </div>
+                            <span className="text-xs font-bold text-red-400 uppercase tracking-wider">Danger</span>
+                          </button>
                         </div>
                      </div>
                   </div>

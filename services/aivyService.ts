@@ -1,5 +1,18 @@
-import { doc, setDoc, getDoc, updateDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
-import { auth } from './firebase';
+import { 
+  doc, 
+  setDoc, 
+  getDoc, 
+  updateDoc, 
+  deleteDoc, 
+  serverTimestamp,
+  collection,
+  query,
+  orderBy,
+  limit,
+  getDocs,
+  writeBatch
+} from 'firebase/firestore';
+import { auth, db } from './firebase';
 
 export interface AivyUserProfile {
   uid: string;
