@@ -910,7 +910,7 @@ const App: React.FC = () => {
                     </div>
                     <div className="ivs-card px-6 py-3 backdrop-blur-md border-l-4 border-blue-500">
                       <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest mb-1">Dễ tiếp cận</p>
-                      <p className="text-sm font-black text-white">Giá học sinh viên</p>
+                      <p className="text-sm font-black text-white">Ưu tiên khóa học FREE chất lượng cao</p>
                     </div>
                     <div className="ivs-card px-6 py-3 backdrop-blur-md border-l-4 border-purple-500">
                       <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest mb-1">Mọi người đều dạy</p>
@@ -951,7 +951,7 @@ const App: React.FC = () => {
                     </button>
                   </div>
                   <div className="hidden md:block">
-                    <img src="/images/logo/elearners.png" alt="Educator" className="w-48 h-48 object-contain opacity-50" />
+                    <img src="/images/logo/logo-ivslearnig-4educators.png" alt="Educator" className="w-48 h-48 object-contain opacity-50" />
                   </div>
                 </div>
               </div>
