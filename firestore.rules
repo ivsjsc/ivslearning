@@ -24,10 +24,6 @@ service cloud.firestore {
              get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
 
-    function canAccessUserData(targetUid) {
-      return isAuthenticated() && (request.auth.uid == targetUid || isAdmin());
-    }
-
     function validateEmail(email) {
       return email is string && email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$');
     }
@@ -41,12 +37,10 @@ service cloud.firestore {
     match /users/{uid} {
       // Allow authenticated users to read any user profile (for Aivy optimization and social features)
       allow read: if isAuthenticated();
-      // Allow users to write their own profile
-      allow write: if isAuthenticated() && request.auth.uid == uid;
+      // Allow users to write their own profile or admin to write any profile
+      allow write: if (isAuthenticated() && request.auth.uid == uid) || isAdmin();
       // Allow creating new user profiles
       allow create: if isAuthenticated();
-      // Admin can write any profile
-      allow write: if isAdmin();
 
       // ==================== USER SUBCOLLECTIONS ====================
       
