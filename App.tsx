@@ -770,8 +770,8 @@ const App: React.FC = () => {
 
       {/* Sidebar Navigation */}
       <aside className="w-72 border-r border-white/10 bg-slate-950/70 hidden lg:flex flex-col sticky top-0 h-screen backdrop-blur-2xl relative z-10">
-        <div className="p-8 flex items-center gap-3">
-          <img src="/images/logo/logo-ivslearning.png" alt="IVS Learning" className="h-16 w-auto" />
+        <div className="p-8 flex items-center justify-center">
+          <img src="/images/logo/logo-ivslearning.png" alt="IVS Learning" className="h-20 w-full max-w-56 object-contain" />
         </div>
         <nav className="flex-1 px-4 space-y-1.5 mt-6">
           {navigation.map(tab => (
@@ -903,18 +903,25 @@ const App: React.FC = () => {
                   <p className="text-sm md:text-base text-slate-300 font-medium leading-relaxed max-w-3xl mb-8">
                     Chúng tôi sứ mệnh mang đến những khóa học đơn giản, chất lượng, dễ tiếp cận cho mọi học sinh và sinh viên Việt Nam. Mỗi người có đam mê đều có thể chia sẻ kiến thức và trở thành Educator.
                   </p>
-                  <div className="grid grid-cols-3 gap-3 md:gap-4">
-                    <div className="ivs-card px-4 py-3 backdrop-blur-md border-l-2 border-orange-500 text-center">
-                      <p className="text-lg font-black text-orange-400 mb-1">500+</p>
-                      <p className="text-[8px] font-semibold text-slate-400 uppercase tracking-widest">Khóa Hoc FREE</p>
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-3 gap-3 md:gap-4">
+                      <div className="ivs-card px-4 py-3 backdrop-blur-md border-l-2 border-orange-500 text-center">
+                        <p className="text-lg font-black text-orange-400 mb-1">500+</p>
+                        <p className="text-[8px] font-semibold text-slate-400 uppercase tracking-widest">Khóa Hoc FREE</p>
+                      </div>
+                      <div className="ivs-card px-4 py-3 backdrop-blur-md border-l-2 border-blue-500 text-center">
+                        <p className="text-lg font-black text-blue-400 mb-1">100K+</p>
+                        <p className="text-[8px] font-semibold text-slate-400 uppercase tracking-widest">Hoc Viên</p>
+                      </div>
+                      <div className="ivs-card px-4 py-3 backdrop-blur-md border-l-2 border-purple-500 text-center">
+                        <p className="text-lg font-black text-purple-400 mb-1">500+</p>
+                        <p className="text-[8px] font-semibold text-slate-400 uppercase tracking-widest">Educators</p>
+                      </div>
                     </div>
-                    <div className="ivs-card px-4 py-3 backdrop-blur-md border-l-2 border-blue-500 text-center">
-                      <p className="text-lg font-black text-blue-400 mb-1">100K+</p>
-                      <p className="text-[8px] font-semibold text-slate-400 uppercase tracking-widest">Hoc Viên</p>
-                    </div>
-                    <div className="ivs-card px-4 py-3 backdrop-blur-md border-l-2 border-purple-500 text-center">
-                      <p className="text-lg font-black text-purple-400 mb-1">500+</p>
-                      <p className="text-[8px] font-semibold text-slate-400 uppercase tracking-widest">Educators</p>
+                    <div className="text-center">
+                      <p className="text-xs md:text-sm text-slate-400 font-medium italic">
+                        Muc tiêu huóng dén nám 2028 - Kêu gôi cùng nhau phát triën nèn táng giáo duc vì tuóng lai
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -1028,7 +1035,7 @@ const App: React.FC = () => {
               <div className="flex flex-col md:flex-row justify-between items-end gap-6">
                 <div>
                   <h2 className="text-3xl md:text-5xl font-black italic tracking-tighter uppercase leading-none">Learning Vault</h2>
-                  <p className="text-slate-500 text-sm font-bold tracking-widest mt-2">GLOBAL KNOWLEDGE NODES • OPEN ACCESS</p>
+                  <p className="text-slate-500 text-sm font-bold tracking-widest mt-2">NÓI TRI THÉC TOÀN CÀU * TRUY C P M</p>
                 </div>
               </div>
               
