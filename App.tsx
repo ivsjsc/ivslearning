@@ -116,7 +116,7 @@ const IVS_ECOSYSTEM = [
   {
     name: "IVS English Mastery: Communication",
     url: "https://ilearners.web.app/",
-    icon: "💬",
+    icon: "/images/logo/elearners.png",
     tagline: "Luyện giao tiếp tiếng Anh chuyên sâu",
     desc: "Ứng dụng luyện giao tiếp tiếng Anh với các bài tập thực tế, hội thoại và tình huống giao tiếp đa dạng.",
     category: "Learning"
@@ -273,6 +273,14 @@ const App: React.FC = () => {
   
   const chatEndRef = useRef<HTMLDivElement>(null);
   const authMenuRef = useRef<HTMLDivElement>(null);
+
+  // Helper to render icon (emoji or image)
+  const renderIcon = (icon: string) => {
+    if (icon.startsWith('/') || icon.startsWith('http')) {
+      return <img src={icon} alt="" className="w-16 h-16 object-contain group-hover:scale-110 transition-transform duration-500" />;
+    }
+    return <span className="text-4xl group-hover:scale-110 transition-transform duration-500">{icon}</span>;
+  };
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -1538,7 +1546,7 @@ const App: React.FC = () => {
                     {IVS_ECOSYSTEM.filter(app => app.category === 'Education Center').map((app, i) => (
                       <a key={`edu-${i}`} href={app.url} target="_blank" rel="noopener noreferrer" className="bg-gradient-to-br from-blue-500/[0.1] to-purple-500/[0.1] border-2 border-blue-500/50 p-8 rounded-[2.5rem] hover:border-blue-500 transition-all group relative overflow-hidden col-span-1 sm:col-span-2 lg:col-span-1">
                         <div className="absolute top-0 right-0 p-4 opacity-0 group-hover:opacity-100 transition-opacity"><ExternalLink size={16} className="text-blue-500" /></div>
-                        <div className="text-4xl group-hover:scale-110 transition-transform duration-500">{app.icon}</div>
+                        {renderIcon(app.icon)}
                         <h4 className="text-lg font-black group-hover:text-blue-400 transition-colors uppercase tracking-tight">{app.name}</h4>
                         {app.tagline && (
                           <p className="text-[11px] text-blue-400 mt-2 font-semibold">{app.tagline}</p>
@@ -1560,7 +1568,7 @@ const App: React.FC = () => {
                     {IVS_ECOSYSTEM.filter(app => app.category !== 'Education Center').map((app, i) => (
                       <a key={`other-${i}`} href={app.url} target="_blank" rel="noopener noreferrer" className="bg-slate-900/50 border border-slate-800 p-8 rounded-[2.5rem] hover:border-orange-500 transition-all group relative overflow-hidden">
                         <div className="absolute top-0 right-0 p-4 opacity-0 group-hover:opacity-100 transition-opacity"><ExternalLink size={16} className="text-orange-500" /></div>
-                        <div className="text-4xl group-hover:scale-110 transition-transform duration-500">{app.icon}</div>
+                        {renderIcon(app.icon)}
                         <h4 className="text-lg font-black group-hover:text-orange-500 transition-colors uppercase tracking-tight">{app.name}</h4>
                         {app.tagline && (
                           <p className="text-[11px] text-slate-400 mt-2 font-semibold">{app.tagline}</p>
@@ -1574,7 +1582,7 @@ const App: React.FC = () => {
                   IVS_ECOSYSTEM.filter(app => ecoFilter === "All" || app.category === ecoFilter).map((app, i) => (
                     <a key={i} href={app.url} target="_blank" rel="noopener noreferrer" className={`bg-slate-900/50 border ${app.category === 'Education Center' ? 'border-blue-500/30' : 'border-slate-800'} p-8 rounded-[2.5rem] hover:${app.category === 'Education Center' ? 'border-blue-500' : 'border-orange-500'} transition-all group relative overflow-hidden ${app.category === 'Education Center' ? 'col-span-1 sm:col-span-2 lg:col-span-1' : ''}`}>
                       <div className="absolute top-0 right-0 p-4 opacity-0 group-hover:opacity-100 transition-opacity"><ExternalLink size={16} className={app.category === 'Education Center' ? 'text-blue-500' : 'text-orange-500'} /></div>
-                      <div className="text-4xl group-hover:scale-110 transition-transform duration-500">{app.icon}</div>
+                      {renderIcon(app.icon)}
                       <h4 className={`text-lg font-black group-hover:${app.category === 'Education Center' ? 'text-blue-400' : 'text-orange-500'} transition-colors uppercase tracking-tight`}>{app.name}</h4>
                       {app.tagline && (
                         <p className="text-[11px] text-slate-400 mt-2 font-semibold">{app.tagline}</p>
