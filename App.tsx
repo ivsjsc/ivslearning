@@ -896,45 +896,45 @@ const App: React.FC = () => {
                 <div className="absolute top-0 right-0 w-96 h-96 bg-orange-500/10 blur-[140px] rounded-full"></div>
                 <div className="absolute bottom-0 left-0 w-96 h-96 bg-blue-500/10 blur-[140px] rounded-full"></div>
                 <div className="relative z-10">
-                  <p className="text-[10px] font-semibold text-orange-400 uppercase tracking-[0.52em] mb-4">Mục Tiêu & Định Hướng Phát Triển</p>
+                  <p className="text-[10px] font-semibold text-orange-400 uppercase tracking-[0.52em] mb-4">Mã Tiêu & Định Hướng Phát Triển 2028</p>
                   <h3 className="text-3xl md:text-6xl font-black tracking-tight text-white leading-[0.92] mb-6 max-w-5xl">
                     <span className="text-gradient">IVS LEARNING</span> - Nền Tảng <br/> <span className="text-orange-400">Kết Nối Tri Thức</span> Cho Học Sinh Việt
                   </h3>
                   <p className="text-sm md:text-base text-slate-300 font-medium leading-relaxed max-w-3xl mb-8">
                     Chúng tôi sứ mệnh mang đến những khóa học đơn giản, chất lượng, dễ tiếp cận cho mọi học sinh và sinh viên Việt Nam. Mỗi người có đam mê đều có thể chia sẻ kiến thức và trở thành Educator.
                   </p>
-                  <div className="flex flex-wrap gap-4">
-                    <div className="ivs-card px-6 py-3 backdrop-blur-md border-l-4 border-orange-500">
-                      <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest mb-1">Đơn giản & Chất lượng</p>
-                      <p className="text-sm font-black text-white">Khóa học dễ hiểu</p>
+                  <div className="grid grid-cols-3 gap-3 md:gap-4">
+                    <div className="ivs-card px-4 py-3 backdrop-blur-md border-l-2 border-orange-500 text-center">
+                      <p className="text-lg font-black text-orange-400 mb-1">500+</p>
+                      <p className="text-[8px] font-semibold text-slate-400 uppercase tracking-widest">Khóa Hoc FREE</p>
                     </div>
-                    <div className="ivs-card px-6 py-3 backdrop-blur-md border-l-4 border-blue-500">
-                      <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest mb-1">Dễ tiếp cận</p>
-                      <p className="text-sm font-black text-white">Ưu tiên khóa học FREE chất lượng cao</p>
+                    <div className="ivs-card px-4 py-3 backdrop-blur-md border-l-2 border-blue-500 text-center">
+                      <p className="text-lg font-black text-blue-400 mb-1">100K+</p>
+                      <p className="text-[8px] font-semibold text-slate-400 uppercase tracking-widest">Hoc Viên</p>
                     </div>
-                    <div className="ivs-card px-6 py-3 backdrop-blur-md border-l-4 border-purple-500">
-                      <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest mb-1">Mọi người đều dạy</p>
-                      <p className="text-sm font-black text-white">Đăng ký Educator</p>
+                    <div className="ivs-card px-4 py-3 backdrop-blur-md border-l-2 border-purple-500 text-center">
+                      <p className="text-lg font-black text-purple-400 mb-1">500+</p>
+                      <p className="text-[8px] font-semibold text-slate-400 uppercase tracking-widest">Educators</p>
                     </div>
                   </div>
                 </div>
               </div>
 
               {/* Educator CTA */}
-              <div className="bg-gradient-to-r from-orange-500/10 to-blue-500/10 border border-orange-500/20 rounded-[2.5rem] p-8 md:p-12 relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-64 h-64 bg-orange-500/20 blur-[100px] rounded-full"></div>
-                <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
+              <div className="bg-gradient-to-r from-orange-500/10 to-blue-500/10 border border-orange-500/20 rounded-[2rem] p-6 md:p-8 relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-48 h-48 bg-orange-500/20 blur-[80px] rounded-full"></div>
+                <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-4 md:gap-6">
                   <div className="flex-1">
-                    <div className="flex items-center gap-3 mb-4">
-                      <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-orange-500 to-red-500 flex items-center justify-center">
-                        <GraduationCap size={24} className="text-white" />
+                    <div className="flex items-center gap-3 mb-3">
+                      <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-orange-500 to-red-500 flex items-center justify-center">
+                        <GraduationCap size={20} className="text-white" />
                       </div>
-                      <h4 className="text-2xl md:text-3xl font-black uppercase tracking-tight text-white">
+                      <h4 className="text-xl md:text-2xl font-black uppercase tracking-tight text-white">
                         Trở Thành Educator
                       </h4>
                     </div>
-                    <p className="text-slate-300 text-sm font-medium leading-relaxed mb-6 max-w-xl">
-                      Bạn có đam mê muốn chia sẻ kiến thức? Đăng ký trở thành Educator ngay hôm nay! Quy trình xét duyệt đơn giản, minh bạch. Tạo khóa học và tiếp cận hàng ngàn học viên Việt Nam.
+                    <p className="text-slate-300 text-xs md:text-sm font-medium leading-relaxed mb-4 md:mb-6">
+                      Bạn có đam mê muốn chia sẻ kiến thức? Đăng ký trở thành Educator ngay hôm nay! Quy trình xét duyệt đơn giản, minh bạch.
                     </p>
                     <button 
                       onClick={() => {
@@ -945,13 +945,13 @@ const App: React.FC = () => {
                           alert('Tính năng đăng ký Educator đang được phát triển. Vui lòng liên hệ info@ivsacademy.edu.vn');
                         }
                       }}
-                      className="ivs-button px-8 py-4 rounded-2xl font-black uppercase text-sm tracking-widest flex items-center gap-2"
+                      className="ivs-button px-6 py-3 rounded-xl font-black uppercase text-xs md:text-sm tracking-widest flex items-center gap-2"
                     >
-                      Đăng Ký Ngay <Rocket size={18} />
+                      Đăng Ký Ngay <Rocket size={16} />
                     </button>
                   </div>
                   <div className="hidden md:block">
-                    <img src="/images/logo/logo-ivslearning-4educators.png" alt="Educator" className="w-64 h-64 object-contain opacity-70" />
+                    <img src="/images/logo/logo-ivslearnig-4educators.png" alt="Educator" className="w-32 h-32 md:w-48 md:h-48 object-contain opacity-60" />
                   </div>
                 </div>
               </div>
