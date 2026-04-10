@@ -93,18 +93,18 @@ service cloud.firestore {
     
     // ==================== AIVY COLLECTIONS ====================
 
-    // Aivy user profiles - simplified: authenticated users can manage their own data, admin can access all
+    // Aivy user profiles - TEMPORARY: allow all authenticated users (for debugging)
     match /aivyUsers/{userId} {
-      allow read, write, create, update, delete: if (isAuthenticated() && request.auth.uid == userId) || isAdmin();
+      allow read, write, create, update, delete: if isAuthenticated();
     }
 
-    // Aivy chat history - simplified: authenticated users can manage their own chat, admin can access all
+    // Aivy chat history - TEMPORARY: allow all authenticated users (for debugging)
     match /aivyChats/{userId} {
-      allow read, write, create, update, delete: if (isAuthenticated() && request.auth.uid == userId) || isAdmin();
+      allow read, write, create, update, delete: if isAuthenticated();
 
-      // Messages subcollection - simplified with admin access
+      // Messages subcollection - TEMPORARY: allow all authenticated users
       match /messages/{messageId} {
-        allow read, write, create, update, delete: if (isAuthenticated() && request.auth.uid == userId) || isAdmin();
+        allow read, write, create, update, delete: if isAuthenticated();
       }
     }
     
