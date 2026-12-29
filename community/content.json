@@ -1,0 +1,161 @@
+{
+  "areas": [
+    {
+      "name": "Long Phước · Đồng Nai",
+      "point": "Điểm A · Vườn học cộng đồng",
+      "class": "Thứ Bảy, 8 giờ · Tập dùng điện thoại",
+      "lat": 10.78,
+      "lon": 107.02,
+      "t1": "",
+      "t2": ""
+    },
+    {
+      "name": "Phường mẫu B",
+      "point": "Điểm B · Phòng đọc",
+      "class": "Chủ nhật, 9 giờ · Làm quen AI",
+      "lat": 10.85,
+      "lon": 106.9,
+      "t1": "",
+      "t2": ""
+    }
+  ],
+  "sources": [
+    "https://binhdanhocvuso.gov.vn/",
+    "https://dichvucong.gov.vn/",
+    "https://vneid.gov.vn/",
+    "https://www.sbv.gov.vn/",
+    "https://help.openai.com/en/articles/8313428-does-chatgpt-tell-the-truth"
+  ],
+  "lessons": [
+    [
+      1,
+      0,
+      "Đọc chữ rõ hơn trên điện thoại",
+      0,
+      "Mở Cài đặt bằng biểu tượng bánh răng.",
+      "Gõ “cỡ chữ” vào ô tìm kiếm. Tên mục có thể khác tùy máy.",
+      "Kéo thanh chỉnh một nấc. Đọc thử dòng mẫu trước khi thoát.",
+      "Tăng cỡ chữ rồi thử đưa về mức cũ.",
+      "Chữ vẫn khó đọc, bạn làm gì?",
+      "Thử tăng thêm một nấc",
+      "Đưa mật khẩu cho người lạ"
+    ],
+    [
+      2,
+      3,
+      "Nhận ra cuộc gọi giả danh",
+      3,
+      "Một người tự xưng là nhân viên ngân hàng, giục bạn đọc mã OTP để hủy giao dịch.",
+      "Dừng cuộc gọi. Không đọc mã, không cài ứng dụng theo yêu cầu.",
+      "Tự tìm số hỗ trợ trong ứng dụng ngân hàng và gọi để kiểm tra.",
+      "Nói thử câu “Tôi sẽ tự liên hệ ngân hàng để xác minh”.",
+      "Nên gọi lại số nào?",
+      "Số hỗ trợ trong ứng dụng ngân hàng",
+      "Số người vừa gọi gửi qua tin nhắn"
+    ],
+    [
+      3,
+      2,
+      "Đặt câu hỏi đầu tiên cho ChatGPT",
+      4,
+      "Mở ChatGPT. Hãy chọn một việc nhỏ, chẳng hạn ôn từ mới.",
+      "Thử hỏi “Hãy đố tôi 3 từ tiếng Anh về trái cây, mỗi lần một từ”.",
+      "Trả lời từng câu rồi tra lại nghĩa trong từ điển. AI có thể trả lời sai.",
+      "Đổi chủ đề thành đồ dùng trong nhà và yêu cầu một ví dụ.",
+      "Làm sao biết nghĩa của từ chính xác?",
+      "Tra lại từ điển",
+      "Tin ngay câu trả lời đầu tiên"
+    ],
+    [
+      4,
+      1,
+      "Tra cứu thủ tục trên Cổng Dịch vụ công",
+      1,
+      "Tự nhập dichvucong.gov.vn vào thanh địa chỉ.",
+      "Tìm “đăng ký khai sinh”. Chọn kết quả phù hợp với địa phương và trường hợp của mình.",
+      "Đọc thành phần hồ sơ, cơ quan thực hiện và thời hạn trên trang thủ tục.",
+      "Tìm tên cơ quan tiếp nhận. Dừng trước bước nộp hồ sơ.",
+      "Nên xem thời hạn ở đâu?",
+      "Trang thủ tục chính thức",
+      "Bình luận trên mạng"
+    ],
+    [
+      5,
+      1,
+      "Nhận biết bước đăng nhập VNeID",
+      2,
+      "Bắt đầu từ dichvucong.gov.vn, tránh đường dẫn do người lạ nhắn.",
+      "Tìm mục đăng nhập dành cho công dân và lựa chọn VNeID.",
+      "Chỉ tiếp tục khi chính bạn yêu cầu đăng nhập. Không chuyển mã xác nhận cho người khác.",
+      "Chỉ ra nút đăng nhập rồi dừng lại, không nhập thông tin thật.",
+      "Có yêu cầu xác nhận lạ, bạn làm gì?",
+      "Từ chối và kiểm tra lại",
+      "Chấp thuận ngay"
+    ],
+    [
+      6,
+      3,
+      "Kiểm tra trước khi trả bằng QR",
+      3,
+      "Ví dụ mua rau hết 35.000 đồng. Hỏi người bán tên chủ tài khoản.",
+      "Sau khi quét bằng ứng dụng ngân hàng, đối chiếu tên và số tiền trước khi xác nhận.",
+      "Nếu tên khác hoặc số tiền là 350.000 đồng, dừng lại và hỏi lại người bán.",
+      "So sánh hai số tiền trong ví dụ, không chuyển tiền thật.",
+      "Màn hình hiện 350.000 đồng, bạn chọn gì?",
+      "Dừng giao dịch",
+      "Bấm tiếp để thử"
+    ],
+    [
+      7,
+      0,
+      "Tìm thông tin trên máy tính",
+      0,
+      "Mở trình duyệt, nhấn Ctrl và L cùng lúc trên Windows để chọn thanh địa chỉ.",
+      "Gõ dichvucong.gov.vn rồi nhấn Enter.",
+      "Kiểm tra tên miền. Nhấn Ctrl và dấu cộng để phóng to.",
+      "Nhấn Ctrl và số 0 để trở về kích thước ban đầu.",
+      "Đâu là địa chỉ cần tìm?",
+      "dichvucong.gov.vn",
+      "dichvucong.gov.vn.example.org"
+    ],
+    [
+      8,
+      2,
+      "Dùng AI để bàn giao ca làm",
+      4,
+      "Ghi ba việc bằng dữ liệu giả. Ví dụ đã kiểm 5 thùng, còn 2 thùng, cần thêm nhãn.",
+      "Hỏi “Chia ghi chú thành việc đã xong và việc cần làm. Giữ nguyên số lượng”.",
+      "So kết quả với ghi chú gốc. Xóa chi tiết AI tự thêm.",
+      "Thử yêu cầu AI rút gọn thành hai dòng.",
+      "Cần kiểm gì trước khi gửi?",
+      "Số lượng và phần việc",
+      "Chỉ màu chữ"
+    ],
+    [
+      9,
+      2,
+      "Viết tin bán hàng bằng AI",
+      4,
+      "Dùng ví dụ giả định “Bưởi nhà trồng, nhận tại vườn vào sáng thứ Bảy”.",
+      "Yêu cầu “Viết tin 40 từ, không thêm giá hay cam kết chất lượng”.",
+      "Bỏ mọi thông tin chưa xác nhận. Không đưa danh sách khách vào AI.",
+      "Thử đổi giọng văn sang gần gũi hơn.",
+      "AI tự thêm giá, nên làm gì?",
+      "Xóa giá chưa xác nhận",
+      "Đăng ngay"
+    ],
+    [
+      10,
+      2,
+      "Lên thực đơn gia đình với AI",
+      4,
+      "Liệt kê nguyên liệu mẫu gồm trứng, cà chua và cơm.",
+      "Hỏi “Gợi ý hai món cho bữa tối từ ba nguyên liệu này”.",
+      "Kiểm tra nguyên liệu và thời gian có phù hợp với nhà mình.",
+      "Yêu cầu một phương án ít dụng cụ hơn.",
+      "Nên cung cấp gì?",
+      "Tên nguyên liệu",
+      "Mật khẩu tài khoản"
+    ]
+  ]
+}
