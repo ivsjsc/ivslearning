@@ -23,7 +23,7 @@
   },
   "devDependencies": {
     "firebase-functions-test": "^3.1.0",
-    "mocha": "^10.4.0",
+    "mocha": "^12.0.3",
     "chai": "^5.1.1",
     "sinon": "^18.0.0"
   }
