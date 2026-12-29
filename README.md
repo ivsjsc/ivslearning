@@ -1,4 +1,12 @@
-# IVSLearning - Gói triển khai ngay
+# IVS Learning · Nền tảng học tập
+
+## Bắt đầu từ nhu cầu học
+
+Người học cần tìm khóa học, tham gia và theo dõi kết quả. Để đối chiếu giao diện với thiết kế dữ liệu, xem [ứng dụng React](App.tsx), [hợp đồng API](openapi.yaml) và [lược đồ SQL](schema.sql). Phần [quyền truy cập Firestore](firestore.rules) cần được kiểm tra riêng theo môi trường.
+
+### Chạy thử giao diện
+
+Dùng Node.js và npm. Chạy `npm ci`, `npm run dev` và kiểm tra bản dựng bằng `npm run build`. Chỉ dùng tài khoản thử nghiệm. Các bước tích hợp bên dưới là kế hoạch triển khai, chưa xác nhận trạng thái vận hành.
 
 ## Đã tạo cho bạn
 1. schema.sql - chạy trên PostgreSQL 15+
